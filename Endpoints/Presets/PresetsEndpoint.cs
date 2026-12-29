@@ -42,21 +42,21 @@ public class PresetsEndpoint : IPresetsEndpoint
         }
         _logger.LogDebug("Adding preset '{Title}' (IsEdit={IsEdit}) with {ParameterCount} parameters", request.Title,
             request.IsEdit, request.Parameters.Count);
-        JObject paramMap = JObject.FromObject(request.Parameters);
-        JObject rawObject = new()
-        {
-            ["param_map"] = paramMap
-        };
         JObject payload = new()
         {
             ["title"] = request.Title,
             ["description"] = request.Description ?? string.Empty,
-            ["raw"] = rawObject,
+            ["param_map"] = JObject.FromObject(request.Parameters),
+            ["is_starred"] = request.IsStarred,
             ["is_edit"] = request.IsEdit
         };
         if (!string.IsNullOrEmpty(request.PreviewImage))
         {
             payload["preview_image"] = request.PreviewImage;
+        }
+        if (request.PreviewImageMetadata is not null)
+        {
+            payload["preview_image_metadata"] = request.PreviewImageMetadata;
         }
         if (request.IsEdit && !string.IsNullOrEmpty(request.EditingName))
         {

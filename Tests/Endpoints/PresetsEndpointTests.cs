@@ -40,9 +40,8 @@ namespace SwarmUI.ApiClient.Tests.Endpoints
             Assert.Equal("base64data", payload["preview_image"]?.ToString());
             Assert.True(payload["is_edit"]?.ToObject<bool>() ?? false);
             Assert.Equal("Old Preset", payload["editing"]?.ToString());
-            JObject? raw = payload["raw"] as JObject;
-            Assert.NotNull(raw);
-            JObject? paramMap = raw!["param_map"] as JObject;
+            Assert.Null(payload["raw"]);
+            JObject? paramMap = payload["param_map"] as JObject;
             Assert.NotNull(paramMap);
             Assert.Equal("flux", paramMap!["model"]?.ToString());
         }
