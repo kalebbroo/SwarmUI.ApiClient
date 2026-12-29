@@ -22,6 +22,12 @@ public class SpeechToTextResponse : AudioLabResponse
     [JsonProperty("alternatives")]
     public string[] Alternatives { get; set; } = [];
 
+    [JsonProperty("words")]
+    public SpeechWord[] Words { get; set; } = [];
+
+    [JsonProperty("duration")]
+    public double Duration { get; set; }
+
     /// <summary>Session the transcription ran under.</summary>
     [JsonProperty("session_id")]
     public string? SessionId { get; set; }
@@ -29,4 +35,20 @@ public class SpeechToTextResponse : AudioLabResponse
     /// <summary>Provider supplied metadata about the transcription.</summary>
     [JsonProperty("metadata")]
     public Dictionary<string, object>? Metadata { get; set; }
+}
+
+/// <summary>Transcribed word with start and end offsets in seconds.</summary>
+public class SpeechWord
+{
+    [JsonProperty("word")]
+    public string Word { get; set; } = string.Empty;
+
+    [JsonProperty("start")]
+    public double Start { get; set; }
+
+    [JsonProperty("end")]
+    public double End { get; set; }
+
+    [JsonExtensionData]
+    public IDictionary<string, Newtonsoft.Json.Linq.JToken>? AdditionalData { get; set; }
 }

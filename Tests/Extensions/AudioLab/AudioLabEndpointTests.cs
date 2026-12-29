@@ -116,6 +116,8 @@ namespace SwarmUI.ApiClient.Tests.Extensions.AudioLab
                 {
                     ["success"] = true,
                     ["transcription"] = "spoken words",
+                    ["duration"] = 1.8,
+                    ["words"] = new JArray(new JObject { ["word"] = "spoken", ["start"] = 0.1, ["end"] = 0.5, ["score"] = 1 }),
                     ["confidence"] = 0.92
                 }
             };
@@ -133,6 +135,12 @@ namespace SwarmUI.ApiClient.Tests.Extensions.AudioLab
             Assert.Equal("whisper", httpClient.LastPayload!["provider_id"]?.ToString());
             Assert.Equal("spoken words", response.Transcription);
             Assert.Equal(0.92f, response.Confidence);
+            Assert.Equal(1.8, response.Duration);
+            SpeechWord word = Assert.Single(response.Words);
+            Assert.Equal("spoken", word.Word);
+            Assert.Equal(0.1, word.Start);
+            Assert.Equal(0.5, word.End);
+            Assert.Equal(1, (int)word.AdditionalData!["score"]);
         }
 
         [Fact]
