@@ -61,6 +61,8 @@ public partial interface ILLMAssistantEndpoint : ISwarmExtensionEndpoint
     /// <remarks>Calls the <c>LLMAssistantCreateThread</c> endpoint. Create a thread before the first streamed message in a new conversation.</remarks>
     Task<ThreadResponse> CreateThreadAsync(string? assistantId = null, string? title = null, CancellationToken cancellationToken = default);
 
+    Task<ThreadResponse> CreateThreadWithOptionsAsync(CreateThreadOptions options, CancellationToken cancellationToken = default);
+
     /// <summary>Test-runs an unsaved instruction against a sample message.</summary>
     /// <param name="request">Instruction text and sample input, both required.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
@@ -372,6 +374,8 @@ public partial interface ILLMAssistantEndpoint : ISwarmExtensionEndpoint
     /// <returns>The memory profile, or an empty template when unset.</returns>
     /// <remarks>Calls the <c>LLMAssistantGetUserProfile</c> endpoint.</remarks>
     Task<UserProfileResponse> GetUserProfileAsync(CancellationToken cancellationToken = default);
+
+    Task<UserProfileResponse> GetUserProfileWithNotesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Clears the caller's memory profile.</summary>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>

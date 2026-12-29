@@ -182,21 +182,24 @@ public partial class LLMAssistantEndpoint : ILLMAssistantEndpoint
     }
 
     /// <inheritdoc />
-    public async Task<ThreadResponse> CreateThreadAsync(string? assistantId = null, string? title = null, CancellationToken cancellationToken = default)
+    public Task<ThreadResponse> CreateThreadAsync(string? assistantId = null, string? title = null, CancellationToken cancellationToken = default) =>
+        CreateThreadWithOptionsAsync(new() { AssistantId = assistantId, Title = title }, cancellationToken);
+
+    public Task<ThreadResponse> CreateThreadWithOptionsAsync(CreateThreadOptions options, CancellationToken cancellationToken = default)
     {
-        JObject payload = [];
-        if (!string.IsNullOrEmpty(assistantId))
+        ArgumentNullException.ThrowIfNull(options);
+        JObject payload = new()
         {
-            payload["assistantId"] = assistantId;
-        }
-        if (!string.IsNullOrEmpty(title))
-        {
-            payload["title"] = title;
-        }
-        _logger.LogDebug("Creating chat thread for assistant '{AssistantId}'", assistantId ?? "(active)");
-        ThreadResponse response = await _httpClient.PostJsonAsync<ThreadResponse>("LLMAssistantCreateThread", payload, _sessionKey, cancellationToken).ConfigureAwait(false);
-        LogOutcome(response, "Thread creation");
-        return response;
+            ["rememberChat"] = options.RememberChat,
+            ["expectedProjectRevision"] = options.ExpectedProjectRevision
+        };
+        if (!string.IsNullOrEmpty(options.AssistantId)) payload["assistantId"] = options.AssistantId;
+        if (!string.IsNullOrEmpty(options.Title)) payload["title"] = options.Title;
+        if (options.Mode is not null) payload["mode"] = options.Mode;
+        if (options.WorkspaceId is not null) payload["workspaceId"] = options.WorkspaceId;
+        if (options.ProjectId is not null) payload["projectId"] = options.ProjectId;
+        if (options.AutoEnhance.HasValue) payload["autoEnhance"] = options.AutoEnhance.Value ? "on" : "off";
+        return _httpClient.PostJsonAsync<ThreadResponse>("LLMAssistantCreateThread", payload, _sessionKey, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -727,6 +730,9 @@ public partial class LLMAssistantEndpoint : ILLMAssistantEndpoint
         _logger.LogDebug("Reading user memory profile");
         return await _httpClient.PostJsonAsync<UserProfileResponse>("LLMAssistantGetUserProfile", payload: null, _sessionKey, cancellationToken).ConfigureAwait(false);
     }
+
+    public Task<UserProfileResponse> GetUserProfileWithNotesAsync(CancellationToken cancellationToken = default)
+        => _httpClient.PostJsonAsync<UserProfileResponse>("LLMAssistantGetUserProfile", new { includeNotes = true }, _sessionKey, cancellationToken);
 
     /// <inheritdoc />
     public async Task<LLMAssistantResponse> ClearUserProfileAsync(CancellationToken cancellationToken = default)

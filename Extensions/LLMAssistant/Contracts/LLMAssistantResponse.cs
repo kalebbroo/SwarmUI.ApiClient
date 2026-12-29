@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace SwarmUI.ApiClient.Extensions.LLMAssistant.Contracts;
 
@@ -13,4 +15,7 @@ public class LLMAssistantResponse
     /// <summary>Error message when the operation failed.</summary>
     [JsonProperty("error")]
     public string? Error { get; set; }
+
+    [JsonExtensionData]
+    public IDictionary<string, JToken>? AdditionalData { get; set; }
 }
