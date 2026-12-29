@@ -10,4 +10,13 @@ public class UserProfileResponse : LLMAssistantResponse
     /// <summary>The caller's memory profile, or an empty template when unset.</summary>
     [JsonProperty("profile")]
     public JObject? Profile { get; set; }
+
+    [JsonProperty("state")]
+    public string? State { get; set; }
+
+    [JsonProperty("limits")]
+    public JObject? Limits { get; set; }
+
+    [JsonProperty("notes")]
+    public JArray? Notes { get; set; }
 }
