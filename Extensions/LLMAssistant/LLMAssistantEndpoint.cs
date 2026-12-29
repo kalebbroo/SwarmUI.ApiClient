@@ -24,6 +24,7 @@ public class LLMAssistantEndpoint : ILLMAssistantEndpoint
         RepositoryUrl = "https://github.com/HartsyAI/SwarmUI-LLMAssistant",
         Endpoints = new string[]
         {
+            "LLMAssistantRewritePrompt",
             "LLMAssistantSendMessage",
             "LLMAssistantSendMessageWS",
             "LLMAssistantEditMessageWS",
@@ -98,6 +99,21 @@ public class LLMAssistantEndpoint : ILLMAssistantEndpoint
         _webSocketClient = webSocketClient ?? throw new ArgumentNullException(nameof(webSocketClient));
         _sessionKey = sessionKey ?? throw new ArgumentNullException(nameof(sessionKey));
         _logger = logger ?? NullLogger<LLMAssistantEndpoint>.Instance;
+    }
+
+    /// <inheritdoc />
+    public Task<PromptRewriteResponse> RewritePromptAsync(PromptRewriteRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.Prompt);
+        return _httpClient.PostJsonAsync<PromptRewriteResponse>("LLMAssistantRewritePrompt", request, _sessionKey, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<LLMModelsResponse> GetModelPageAsync(LLMModelsRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return _httpClient.PostJsonAsync<LLMModelsResponse>("LLMAssistantGetModels", request, _sessionKey, cancellationToken);
     }
 
     /// <inheritdoc />

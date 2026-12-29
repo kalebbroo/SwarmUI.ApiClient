@@ -14,4 +14,10 @@ public class LLMModelsResponse : LLMAssistantResponse
     /// <summary>One message per provider that timed out or errored while listing.</summary>
     [JsonProperty("warnings")]
     public string[] Warnings { get; set; } = [];
+
+    [JsonProperty("nextLocalOffset")]
+    public int NextLocalOffset { get; set; } = -1;
+
+    [JsonProperty("scanning")]
+    public bool Scanning { get; set; }
 }

@@ -23,6 +23,61 @@ namespace SwarmUI.ApiClient.Tests.Extensions.LLMAssistant
         }
 
         [Fact]
+        public async Task RewritePromptAsync_MapsModelPolicyAndFallback()
+        {
+            RecordingExtensionHttpClient http = new()
+            {
+                ResponseToReturn = JObject.Parse("""
+                    {"success":true,"original":"cat","text":"{\"prompt\":\"cat\"}","negative":"blur","fellBack":true,"skipped":null,
+                     "retried":true,"warnings":["timeout"],"style":{"id":"idea","scope":"pack"},"usage":{"inputTokens":10,"outputTokens":2}}
+                    """)
+            };
+            LLMAssistantEndpoint endpoint = new(http, new RecordingExtensionWebSocketClient(), "alice");
+            PromptRewriteResponse reply = await endpoint.RewritePromptAsync(new()
+            {
+                Prompt = "cat", ImageModel = "ideogram", Negative = "blur", RewriteModel = "writer", StyleId = "idea",
+                Width = 1080, Height = 720, Fresh = false
+            });
+            Assert.Equal("LLMAssistantRewritePrompt", http.LastEndpoint);
+            Assert.Equal("alice", http.LastSessionKey);
+            Assert.True(JToken.DeepEquals(JObject.Parse("""
+                {"prompt":"cat","imageModel":"ideogram","negative":"blur","rewriteModel":"writer","styleId":"idea","width":1080,"height":720,"fresh":false}
+                """), http.LastPayload));
+            Assert.True(reply.Success && reply.FellBack && reply.Retried);
+            Assert.Equal("cat", (string?)JObject.Parse(reply.Text)["prompt"]);
+            Assert.Equal("idea", reply.Style?.Id);
+            Assert.Equal(10L, reply.Usage?.InputTokens);
+            Assert.Equal("timeout", Assert.Single(reply.Warnings));
+            http.ResponseToReturn = new JObject { ["success"] = true, ["style"] = null, ["usage"] = null, ["skipped"] = "turned off" };
+            reply = await endpoint.RewritePromptAsync(new() { Prompt = "cat" });
+            Assert.True((bool)http.LastPayload!["fresh"]!);
+            Assert.Null(reply.Style);
+            Assert.Null(reply.Usage);
+            Assert.Equal("turned off", reply.Skipped);
+        }
+
+        [Fact]
+        public async Task ModelPageAndCompletionCarryCurrentFields()
+        {
+            RecordingExtensionHttpClient http = new()
+            {
+                ResponseToReturn = new JObject { ["success"] = true, ["nextLocalOffset"] = 20, ["scanning"] = true }
+            };
+            LLMAssistantEndpoint endpoint = CreateEndpoint(http, new RecordingExtensionWebSocketClient());
+            LLMModelsResponse page = await endpoint.GetModelPageAsync(new() { LocalOffset = 10, LocalLimit = 10, LocalOnly = true });
+            Assert.Equal("LLMAssistantGetModels", http.LastEndpoint);
+            Assert.True((bool)http.LastPayload!["localOnly"]!);
+            Assert.Equal(20, page.NextLocalOffset);
+            Assert.True(page.Scanning);
+            http.ResponseToReturn = new JObject { ["success"] = true, ["finish_reason"] = "length", ["reasoning"] = "r" };
+            ChatCompletionResponse completion = await endpoint.CompleteAsync(new() { Message = "cat", Device = "cpu", BackendId = 5, Loops = 2, EnableThinking = "false" });
+            Assert.Equal("length", completion.FinishReason);
+            Assert.Equal("r", completion.Reasoning);
+            Assert.Equal("false", (string?)http.LastPayload!["enableThinking"]);
+            Assert.Equal(5, (int)http.LastPayload!["backendId"]!);
+        }
+
+        [Fact]
         public async Task CompleteAsync_MapsRequestToExpectedPayload()
         {
             RecordingExtensionHttpClient httpClient = new RecordingExtensionHttpClient
