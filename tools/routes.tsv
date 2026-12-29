@@ -1,0 +1,207 @@
+# Group	Server method	Client method stem	Transport	Arguments after removing server infrastructure
+# SwarmUI-LLMAssistant 351c4f7da7fadaa130e4d672343622a69164a64e
+LLMAssistant	LLMAssistantAddKnowledge	AddKnowledge	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantAddMemoryNote	AddMemoryNote	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantAddWorkspaceInstructions	AddWorkspaceInstructions	HTTP	string threadId, string template = "", string expectedWorkspace = null, string expectedScope = null
+LLMAssistant	LLMAssistantArchiveSession	ArchiveSession	HTTP	string threadId
+LLMAssistant	LLMAssistantAttachProjectWorktree	AttachProjectWorktree	HTTP	string threadId, string workspaceId, string worktreeId, string expectedWorkspace, string expectedScope, string expectedHead, string expectedBranch
+LLMAssistant	LLMAssistantBindChatCodeScope	BindChatCodeScope	HTTP	string threadId, string expectedWorkspace, string expectedScope, string expectedCandidateScope
+LLMAssistant	LLMAssistantBindLegacyWorkspace	BindLegacyWorkspace	HTTP	string threadId, string expectedWorkspace, string expectedCandidateScope
+LLMAssistant	LLMAssistantChangeProject	ChangeProject	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantCompactThread	CompactThread	HTTP	string threadId, string model = "", string instructions = ""
+LLMAssistant	LLMAssistantCreateProjectWorktree	CreateProjectWorktree	HTTP	string threadId, string workspaceId, string expectedWorkspace, string expectedScope
+LLMAssistant	LLMAssistantCreateTaskWorktree	CreateTaskWorktree	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantCreateWorkspace	CreateWorkspace	HTTP	string name, string template = ""
+LLMAssistant	LLMAssistantDecide	Decide	HTTP	JObject input
+LLMAssistant	LLMAssistantDeleteHook	DeleteHook	HTTP	string hookId, string scope = null
+LLMAssistant	LLMAssistantDeleteKnowledge	DeleteKnowledge	HTTP	string docId
+LLMAssistant	LLMAssistantDeleteMcpServer	DeleteMcpServer	HTTP	string serverId
+LLMAssistant	LLMAssistantDeleteMemoryNotes	DeleteMemoryNotes	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantDeletePromptAsset	DeletePromptAsset	HTTP	string kind, string name, string scope = "personal"
+LLMAssistant	LLMAssistantDeletePromptStyle	DeletePromptStyle	HTTP	string id, string scope = "personal"
+LLMAssistant	LLMAssistantDeleteSchedule	DeleteSchedule	HTTP	string scheduleId
+LLMAssistant	LLMAssistantDeleteWorkspaceRoot	DeleteWorkspaceRoot	HTTP	string id
+LLMAssistant	LLMAssistantDetachProjectWorktree	DetachProjectWorktree	HTTP	string threadId, string workspaceId, string expectedWorkspace, string expectedScope, string expectedTargetScope, bool detachAll = false
+LLMAssistant	LLMAssistantDetachThreadProject	DetachThreadProject	HTTP	string threadId, string expectedProjectId, string workspaceId, string expectedWorkspace, string expectedScope, string expectedTargetScope, string expectedUnboundSource = null
+LLMAssistant	LLMAssistantDownloadModel	DownloadModel	WS	JObject input
+LLMAssistant	LLMAssistantExpandPromptAsset	ExpandPromptAsset	HTTP	string kind, string name, string arguments = "", string threadId = ""
+LLMAssistant	LLMAssistantExportMemory	ExportMemory	HTTP	-
+LLMAssistant	LLMAssistantExtractDocument	ExtractDocument	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantExtractMemory	ExtractMemory	HTTP	string threadId, string messageId = "", string model = ""
+LLMAssistant	LLMAssistantGetChatOrganization	GetChatOrganization	HTTP	-
+LLMAssistant	LLMAssistantGetCompactions	GetCompactions	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantGetContextBudget	GetContextBudget	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantGetContextProfile	GetContextProfile	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantGetHooks	GetHooks	HTTP	-
+LLMAssistant	LLMAssistantGetImageDefaults	GetImageDefaults	HTTP	-
+LLMAssistant	LLMAssistantGetKnowledge	GetKnowledge	HTTP	-
+LLMAssistant	LLMAssistantGetMcpServers	GetMcpServers	HTTP	-
+LLMAssistant	LLMAssistantGetMemoryChanges	GetMemoryChanges	HTTP	-
+LLMAssistant	LLMAssistantGetMemoryControls	GetMemoryControls	HTTP	-
+LLMAssistant	LLMAssistantGetMemoryNote	GetMemoryNote	HTTP	string id
+LLMAssistant	LLMAssistantGetMemorySettings	GetMemorySettings	HTTP	-
+LLMAssistant	LLMAssistantGetOnboarding	GetOnboarding	HTTP	bool checks = true, bool refresh = false
+LLMAssistant	LLMAssistantGetProjects	GetProjects	HTTP	-
+LLMAssistant	LLMAssistantGetPromptAsset	GetPromptAsset	HTTP	string kind, string name, string scope = "", string threadId = ""
+LLMAssistant	LLMAssistantGetPromptAssets	GetPromptAssets	HTTP	string threadId = ""
+LLMAssistant	LLMAssistantGetPromptStyle	GetPromptStyle	HTTP	string id, string scope = ""
+LLMAssistant	LLMAssistantGetPromptStyles	GetPromptStyles	HTTP	-
+LLMAssistant	LLMAssistantGetRewritePolicy	GetRewritePolicy	HTTP	string threadId = "", string assistantId = "", string entryPoint = "chat", string imageModel = "", string styleId = "", string autoEnhance = "", string chatOverride = ""
+LLMAssistant	LLMAssistantGetSchedules	GetSchedules	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantGetThreadUsage	GetThreadUsage	HTTP	string threadId
+LLMAssistant	LLMAssistantGetUsageSettings	GetUsageSettings	HTTP	-
+LLMAssistant	LLMAssistantGetUsageTotals	GetUsageTotals	HTTP	JObject rawInput, string timeZone = ""
+LLMAssistant	LLMAssistantGetWorkingMemory	GetWorkingMemory	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantGetWorkspaceChange	GetWorkspaceChange	HTTP	string threadId, string path, string source = "session", string expectedWorkspace = null, string expectedScope = null, string workspaceId = null
+LLMAssistant	LLMAssistantGetWorkspaceRoots	GetWorkspaceRoots	HTTP	-
+LLMAssistant	LLMAssistantGetWorkspaces	GetWorkspaces	HTTP	-
+LLMAssistant	LLMAssistantImportMemory	ImportMemory	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantImportThread	ImportThread	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantInspectLegacyJournal	InspectLegacyJournal	HTTP	string threadId, string expectedWorkspace, string expectedScope
+LLMAssistant	LLMAssistantInstallStarterSet	InstallStarterSet	HTTP	-
+LLMAssistant	LLMAssistantLinkPullRequestStack	LinkPullRequestStack	HTTP	JObject raw
+LLMAssistant	LLMAssistantListBackendModels	ListBackendModels	HTTP	int backend_id
+LLMAssistant	LLMAssistantListGpus	ListGpus	HTTP	string device = "auto", string allowed_gpus = ""
+LLMAssistant	LLMAssistantListImageModels	ListImageModels	HTTP	string query = "", string modelClass = "", int limit = 0, bool includeVideo = false, int offset = 0, bool namesOnly = false
+LLMAssistant	LLMAssistantListLoras	ListLoras	HTTP	string query = "", string baseModel = "", string forModel = "", int limit = 0, int offset = 0
+LLMAssistant	LLMAssistantListMemoryNotes	ListMemoryNotes	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantListPresets	ListPresets	HTTP	string query = "", int limit = 0
+LLMAssistant	LLMAssistantListProjectWorktrees	ListProjectWorktrees	HTTP	string threadId, string workspaceId, string expectedWorkspace, string expectedScope
+LLMAssistant	LLMAssistantListWildcards	ListWildcards	HTTP	string query = "", bool includeSamples = false, int limit = 0
+LLMAssistant	LLMAssistantListWorkspaceChanges	ListWorkspaceChanges	HTTP	string threadId, string source = "session", string expectedWorkspace = null, string expectedScope = null, string workspaceId = null
+LLMAssistant	LLMAssistantListWorkspaceFiles	ListWorkspaceFiles	HTTP	string threadId, string path = "", string search = "", string expectedWorkspace = null, string expectedScope = null, string workspaceId = null
+LLMAssistant	LLMAssistantOrganizeChats	OrganizeChats	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPinMemoryNote	PinMemoryNote	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPinMessage	PinMessage	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPinThread	PinThread	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPreviewChatCodeScope	PreviewChatCodeScope	HTTP	string threadId, string expectedWorkspace, string expectedScope = "", string forceToolId = ""
+LLMAssistant	LLMAssistantPreviewInstructions	PreviewInstructions	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPreviewMemoryImport	PreviewMemoryImport	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPreviewPullRequestStack	PreviewPullRequestStack	HTTP	string threadId, string expectedWorkspace, string expectedScope, string baseBranch, string[] branches
+LLMAssistant	LLMAssistantPreviewSchedule	PreviewSchedule	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPreviewTaskWorktree	PreviewTaskWorktree	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantPreviewWorkspaceBinding	PreviewWorkspaceBinding	HTTP	string threadId, string workspaceId, string expectedWorkspace, string expectedScope, long expectedProjectRevision = 0, bool detachProject = false, string expectedUnboundSource = null
+LLMAssistant	LLMAssistantPreviewWorktreeDetach	PreviewWorktreeDetach	HTTP	string threadId, string workspaceId, string expectedWorkspace, string expectedScope
+LLMAssistant	LLMAssistantReadWorkspaceFile	ReadWorkspaceFile	HTTP	string threadId, string path, int offset = 1, int limit = 2000, string expectedWorkspace = null, string expectedScope = null, string workspaceId = null
+LLMAssistant	LLMAssistantReadiness	Readiness	HTTP	bool deep = false
+LLMAssistant	LLMAssistantReconnectMcpServer	ReconnectMcpServer	HTTP	string serverId
+LLMAssistant	LLMAssistantRecoverLegacyJournal	RecoverLegacyJournal	HTTP	string threadId, string expectedWorkspace, string expectedScope, string candidate, bool confirmed = false
+LLMAssistant	LLMAssistantRefreshThreadProject	RefreshThreadProject	HTTP	string threadId, string projectId, long expectedProjectRevision, string workspaceId, string expectedWorkspace, string expectedScope = null, string expectedTargetScope = null
+LLMAssistant	LLMAssistantReindexKnowledge	ReindexKnowledge	HTTP	-
+LLMAssistant	LLMAssistantRemoveCompaction	RemoveCompaction	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantRemoveProjectWorktree	RemoveProjectWorktree	HTTP	string threadId, string workspaceId, string worktreeId, string expectedWorkspace, string expectedScope, string expectedHead, string expectedBranch
+LLMAssistant	LLMAssistantResetContextProfile	ResetContextProfile	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantResolvePromptStyle	ResolvePromptStyle	HTTP	string axis, string model, string task = "", string assistantId = "", string threadId = "", string tools = ""
+LLMAssistant	LLMAssistantResolveToolApproval	ResolveToolApproval	HTTP	string approvalId, string decision
+LLMAssistant	LLMAssistantRevertWorkspaceChange	RevertWorkspaceChange	HTTP	string threadId, string path = "", bool force = false, string expectedWorkspace = null, string expectedScope = null, string workspaceId = null
+LLMAssistant	LLMAssistantRunSchedule	RunSchedule	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantRunTurn	RunTurn	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSaveContextProfile	SaveContextProfile	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSaveHook	SaveHook	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSaveMcpServer	SaveMcpServer	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSavePromptAsset	SavePromptAsset	HTTP	string kind, string name, string body, string description = "", string argumentHint = "", bool userOnly = false, string scope = "personal"
+LLMAssistant	LLMAssistantSavePromptStyle	SavePromptStyle	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSaveSchedule	SaveSchedule	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSaveUsageSettings	SaveUsageSettings	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSaveWorkspaceRoot	SaveWorkspaceRoot	HTTP	string id, string path, string label = ""
+LLMAssistant	LLMAssistantSearchKnowledge	SearchKnowledge	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSearchThreads	SearchThreads	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetAssistantMemory	SetAssistantMemory	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetImageDefaults	SetImageDefaults	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetKnowledgeSettings	SetKnowledgeSettings	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetMemoryAdmin	SetMemoryAdmin	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetMemoryControls	SetMemoryControls	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetMemorySettings	SetMemorySettings	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetOnboarding	SetOnboarding	HTTP	string action
+LLMAssistant	LLMAssistantSetStyleOverrides	SetStyleOverrides	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetThreadApprovalMode	SetThreadApprovalMode	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetThreadAutoEnhance	SetThreadAutoEnhance	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetThreadMemory	SetThreadMemory	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetThreadMode	SetThreadMode	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetThreadWorkspace	SetThreadWorkspace	HTTP	string threadId, string workspaceId = "", string expectedWorkspace = null, string expectedScope = null, string expectedTargetScope = null
+LLMAssistant	LLMAssistantSetWorkingMemory	SetWorkingMemory	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantSetWorkspaceTrust	SetWorkspaceTrust	HTTP	string workspaceId, bool trusted
+LLMAssistant	LLMAssistantSnapshotWS	SnapshotWS	WS	JObject rawInput
+LLMAssistant	LLMAssistantStopGeneration	StopGeneration	HTTP	string threadId
+LLMAssistant	LLMAssistantTestHook	TestHook	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantTestMcpServer	TestMcpServer	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantUndoMemoryChange	UndoMemoryChange	HTTP	string changeId
+LLMAssistant	LLMAssistantUpdateCompaction	UpdateCompaction	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantUpdateMemoryNote	UpdateMemoryNote	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantUploadChatDocument	UploadChatDocument	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantUploadChatVideo	UploadChatVideo	HTTP	JObject rawInput
+LLMAssistant	LLMAssistantVoiceTurn	VoiceTurn	HTTP	string message, string assistantId = null, string model = null, double temperature = -1, int maxTokens = -1, int loops = 0
+LLMAssistant	LLMAssistantVoiceTurnAskWS	VoiceTurnAskWS	WS	JObject rawInput
+# SwarmUI-CloudBackends 01b45de181574eba5bac083f8c688ca234ad77b2
+CloudBackends	CloudClearModelCache	CloudClearModelCache	HTTP	int backend_id, string provider = ""
+CloudBackends	CloudGetPodStatus	CloudGetPodStatus	HTTP	int backend_id, bool force_refresh = false
+CloudBackends	CloudGetStatus	CloudGetStatus	HTTP	-
+CloudBackends	CloudListEndpoints	CloudListEndpoints	HTTP	string provider
+CloudBackends	CloudListOrphans	CloudListOrphans	HTTP	-
+CloudBackends	CloudListProviders	CloudListProviders	HTTP	-
+CloudBackends	CloudListRunPodOptions	CloudListRunPodOptions	HTTP	string cloud_type = "SECURE"
+CloudBackends	CloudListWorkers	CloudListWorkers	HTTP	int backend_id, string provider = ""
+CloudBackends	CloudRefreshModels	CloudRefreshModels	HTTP	int backend_id = 0, string provider = ""
+CloudBackends	CloudStartPod	CloudStartPod	HTTP	int backend_id
+CloudBackends	CloudStartPodWS	CloudStartPodWS	WS	int backend_id
+CloudBackends	CloudStopOrphan	CloudStopOrphan	HTTP	string provider, string resource_id
+CloudBackends	CloudStopPod	CloudStopPod	HTTP	int backend_id
+CloudBackends	CloudStopWorker	CloudStopWorker	HTTP	int backend_id, string worker_id
+CloudBackends	CloudValidateBackend	CloudValidateBackend	HTTP	int backend_id
+CloudBackends	VastAIGetInstanceStatus	VastAIGetInstanceStatus	HTTP	int backend_id, bool force_refresh = false
+CloudBackends	VastAIListInstanceOptions	VastAIListInstanceOptions	HTTP	-
+CloudBackends	VastAIStartInstance	VastAIStartInstance	HTTP	int backend_id
+CloudBackends	VastAIStartInstanceWS	VastAIStartInstanceWS	WS	int backend_id
+CloudBackends	VastAIStopInstance	VastAIStopInstance	HTTP	int backend_id
+# SwarmUI-HartsyInference-Backend 7189221b302926201e9c3a2b3ba8ee4f66c0a94f
+HartsyInference	HartsyGetQueueStatus	HartsyGetQueueStatus	HTTP	-
+HartsyInference	HartsyInferenceGetImageInputs	GetImageInputs	HTTP	string model_name = "", string arch_id = ""
+HartsyInference	HartsyInferenceGetModelDefaults	GetModelDefaults	HTTP	string model_name
+HartsyInference	HartsyInferenceGetModelFeatures	GetModelFeatures	HTTP	string model_name
+HartsyInference	HartsyInferenceListGpus	ListGpus	HTTP	string compute_backend = "auto"
+HartsyInference	HartsyInferenceLoxiEdit	LoxiEdit	HTTP	string image, string video, string size = "portrait", int frames = 9, int seed = 43
+HartsyInference	HartsyInferenceMetricDepth	MetricDepth	HTTP	string image, string model = "", double focal_px = 0, bool return_arrays = false
+HartsyInference	HartsyInferencePixRenderer	PixRenderer	HTTP	string prompt, string video, string image = "", string mode = "appearance", int frames = 121, int seed = 42, double strength = 1, bool fast = false
+HartsyInference	HartsyInferenceWearAct	WearAct	HTTP	JObject raw, string video, string prompt, string size = "portrait", int frames = 13, int seed = 43
+# SwarmUI-MagicPromptExtension.disable 4d3bd327bcd3a690b7206c4027c0c9d8425bd600
+MagicPrompt	GetMagicPromptModels	GetMagicPromptModels	HTTP	-
+MagicPrompt	GetMagicPromptSettings	GetMagicPromptSettings	HTTP	-
+MagicPrompt	ResetMagicPromptSettings	ResetMagicPromptSettings	HTTP	-
+MagicPrompt	SaveMagicPromptSettings	SaveMagicPromptSettings	HTTP	JObject settings
+# SwarmUI-ModelBrowser 3e715fd9ac33204371f2f7cd97892420db8b409c
+ModelBrowser	ModelBrowserCancelDownload	CancelDownload	HTTP	string id
+ModelBrowser	ModelBrowserCivitaiFilterOptions	CivitaiFilterOptions	HTTP	-
+ModelBrowser	ModelBrowserCivitaiImages	CivitaiImages	HTTP	long modelVersionId = 0, int limit = 6, bool includeNsfw = false
+ModelBrowser	ModelBrowserCivitaiSearch	CivitaiSearch	HTTP	string query = "", int page = 1, int limit = 24, string cursor = "", string type = "", string baseModel = "", string sort = "Most Downloaded", bool includeNsfw = false, string period = "", string username = "", string tag = "", bool supportsGeneration = false, bool fromPlatform = false
+ModelBrowser	ModelBrowserCivitaiTags	CivitaiTags	HTTP	string query = "", int limit = 20
+ModelBrowser	ModelBrowserCivitaiVersionCheck	CivitaiVersionCheck	HTTP	long modelVersionId = 0
+ModelBrowser	ModelBrowserCivitaiVersionFiles	CivitaiVersionFiles	HTTP	long modelVersionId = 0
+ModelBrowser	ModelBrowserClearDownload	ClearDownload	HTTP	string id
+ModelBrowser	ModelBrowserDestination	Destination	HTTP	string type, bool gguf = false, string folder = "", string name = "", bool list = false
+ModelBrowser	ModelBrowserGetDownloadRoots	GetDownloadRoots	HTTP	-
+ModelBrowser	ModelBrowserGetFeaturedModels	GetFeaturedModels	HTTP	-
+ModelBrowser	ModelBrowserHartsyDownload	HartsyDownload	HTTP	string modelId
+ModelBrowser	ModelBrowserHartsyFilterOptions	HartsyFilterOptions	HTTP	-
+ModelBrowser	ModelBrowserHartsyModelDetails	HartsyModelDetails	HTTP	string modelId
+ModelBrowser	ModelBrowserHartsySearch	HartsySearch	HTTP	string query = "", int page = 1, int limit = 24, string architecture = "", string sort = "popular", string tags = ""
+ModelBrowser	ModelBrowserHartsyVersions	HartsyVersions	HTTP	string modelId
+ModelBrowser	ModelBrowserHuggingFaceFiles	HuggingFaceFiles	HTTP	string modelId, int limit = 500
+ModelBrowser	ModelBrowserHuggingFaceImage	HuggingFaceImage	HTTP	string modelId
+ModelBrowser	ModelBrowserHuggingFaceSearch	HuggingFaceSearch	HTTP	string query = "", int limit = 24, string cursor = "", string pipelineTag = "", string library = "", string sort = "", string author = ""
+ModelBrowser	ModelBrowserListDownloads	ListDownloads	HTTP	bool includeImages = true
+ModelBrowser	ModelBrowserListProviders	ListProviders	HTTP	-
+ModelBrowser	ModelBrowserResumeDownload	ResumeDownload	HTTP	string id
+ModelBrowser	ModelBrowserStartDownload	StartDownload	HTTP	string url, string type, string name, string metadata = null, string image = null, string folder = ""
+# Workspaces 8528e113b35cbf900a6af74f2df87437b885e900
+Workspaces	WorkspacesCreate	Create	HTTP	JObject raw
+Workspaces	WorkspacesDelete	Delete	HTTP	string id, int revision
+Workspaces	WorkspacesDraftDelete	DraftDelete	HTTP	string id
+Workspaces	WorkspacesDraftGet	DraftGet	HTTP	string id
+Workspaces	WorkspacesDraftList	DraftList	HTTP	-
+Workspaces	WorkspacesDraftSave	DraftSave	HTTP	JObject raw
+Workspaces	WorkspacesGet	Get	HTTP	string id
+Workspaces	WorkspacesList	List	HTTP	bool snapshots = false
+Workspaces	WorkspacesRename	Rename	HTTP	string id, int revision, string name
+Workspaces	WorkspacesResolve	Resolve	HTTP	string id, bool draft = false, JObject raw = null
+Workspaces	WorkspacesStar	Star	HTTP	string id, int revision, bool starred
+Workspaces	WorkspacesUpdate	Update	HTTP	JObject raw

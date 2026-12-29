@@ -7,7 +7,7 @@ namespace SwarmUI.ApiClient.Extensions.HartsyInference;
 /// <summary>Provides access to the endpoints added by the HartsyInference backend SwarmUI extension.</summary>
 /// <remarks>Requires the SwarmUI-HartsyInference-Backend extension on the target server. None of these endpoints
 /// exist in stock SwarmUI. The two admin endpoints need a separate, higher permission than the two capability ones.</remarks>
-public interface IHartsyInferenceEndpoint : ISwarmExtensionEndpoint
+public partial interface IHartsyInferenceEndpoint : ISwarmExtensionEndpoint
 {
     /// <summary>Lists the architectures the engine dispatches, the ones it cannot run yet and why, and per architecture the composition features and the samplers and schedulers it accepts.</summary>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>

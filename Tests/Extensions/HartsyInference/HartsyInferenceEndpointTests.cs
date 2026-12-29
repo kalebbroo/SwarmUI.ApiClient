@@ -129,7 +129,7 @@ namespace SwarmUI.ApiClient.Tests.Extensions.HartsyInference
         [Fact]
         public void ExtensionInfo_NamesEveryEndpointTheExtensionRegisters()
         {
-            Assert.Equal(5, HartsyInferenceEndpoint.ExtensionInfo.Endpoints.Count);
+            Assert.Equal(14, HartsyInferenceEndpoint.ExtensionInfo.Endpoints.Count);
             Assert.Contains("HartsyInferenceClearCache", HartsyInferenceEndpoint.ExtensionInfo.Endpoints);
         }
     }

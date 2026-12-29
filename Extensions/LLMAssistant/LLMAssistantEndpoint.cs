@@ -14,7 +14,7 @@ namespace SwarmUI.ApiClient.Extensions.LLMAssistant;
 
 /// <summary>Implements the endpoints added by the LLM Assistant SwarmUI extension.</summary>
 /// <remarks>Requires the LLM Assistant extension to be installed on the target SwarmUI server. None of these endpoints exist in stock SwarmUI.</remarks>
-public class LLMAssistantEndpoint : ILLMAssistantEndpoint
+public partial class LLMAssistantEndpoint : ILLMAssistantEndpoint
 {
     /// <summary>Metadata for the LLM Assistant extension backing this endpoint group.</summary>
     public static readonly SwarmExtensionInfo ExtensionInfo = new()
@@ -22,8 +22,7 @@ public class LLMAssistantEndpoint : ILLMAssistantEndpoint
         Name = "LLMAssistant",
         DisplayName = "LLM Assistant",
         RepositoryUrl = "https://github.com/HartsyAI/SwarmUI-LLMAssistant",
-        Endpoints = new string[]
-        {
+        Endpoints = [
             "LLMAssistantRewritePrompt",
             "LLMAssistantSendMessage",
             "LLMAssistantSendMessageWS",
@@ -76,8 +75,9 @@ public class LLMAssistantEndpoint : ILLMAssistantEndpoint
             "LLMAssistantGetImagePresets",
             "LLMAssistantGetCompanionContext",
             "LLMAssistantGetUserProfile",
-            "LLMAssistantClearUserProfile"
-        }
+            "LLMAssistantClearUserProfile",
+            .. AdditionalRoutes
+        ]
     };
 
     private readonly ISwarmHttpClient _httpClient;
