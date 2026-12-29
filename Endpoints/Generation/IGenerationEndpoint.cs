@@ -41,6 +41,8 @@ public interface IGenerationEndpoint
     /// <returns>Updated parameters and models.</returns>
     Task<T2IParamsResponse> TriggerRefreshAsync(bool strong = true, CancellationToken cancellationToken = default);
 
+    Task<T2IParamsResponse> RefreshWildcardsAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Sends a debug message to the SwarmUI server logs.</summary>
     /// <param name="message">The message to log on the server.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>

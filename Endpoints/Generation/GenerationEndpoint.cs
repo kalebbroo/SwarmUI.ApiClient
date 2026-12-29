@@ -241,6 +241,9 @@ public class GenerationEndpoint : IGenerationEndpoint
         return await _httpClient.PostJsonAsync<T2IParamsResponse>("TriggerRefresh", payload, _sessionKey, cancellationToken).ConfigureAwait(false);
     }
 
+    public Task<T2IParamsResponse> RefreshWildcardsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<T2IParamsResponse>("TriggerRefresh", new { strong = true, refreshType = "wildcards" }, _sessionKey, cancellationToken);
+
     /// <inheritdoc />
     public async Task ServerDebugMessageAsync(string message, CancellationToken cancellationToken = default)
     {
