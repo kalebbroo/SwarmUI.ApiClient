@@ -1,3 +1,4 @@
+using Hartsy.ModelSpec;
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
@@ -182,6 +183,15 @@ public class ModelInfo
 
     [JsonIgnore]
     internal string? DeclaredSpecialFormat { get; private set; }
+
+    // Json.NET checks these before writing. Never manufacture an explicit override of a legacy declaration on cache round trips.
+    public bool ShouldSerializeIsNegativeEmbedding() => DeclaredNegativeEmbedding.HasValue || !HasLegacy(MetadataKeys.NegativeEmbedding);
+    public bool ShouldSerializeLoraDefaultWeight() => DeclaredLoraDefaultWeight != null || !HasLegacy(MetadataKeys.LoraDefaultWeight);
+    public bool ShouldSerializeLoraDefaultConfinement() => DeclaredLoraDefaultConfinement != null || !HasLegacy(MetadataKeys.LoraDefaultConfinement);
+    public bool ShouldSerializeHashSha256() => DeclaredHashSha256 != null || !HasLegacy(MetadataKeys.Sha256);
+    public bool ShouldSerializeSpecialFormat() => DeclaredSpecialFormat != null || !HasLegacy(MetadataKeys.SpecialFormat);
+
+    private bool HasLegacy(string key) => ExtensionData?.ContainsKey(key) == true;
 
     /// <summary>Any field the server sends that this type does not map, so a newer server loses nothing.</summary>
     [JsonExtensionData]

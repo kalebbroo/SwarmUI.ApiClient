@@ -53,6 +53,26 @@ public class ModelSpecProjectionTests
     }
 
     [Fact]
+    public void CacheRoundTripPreservesLegacyOnlyAndExplicitOverrides()
+    {
+        ModelInfo model = JsonConvert.DeserializeObject<ModelInfo>("""
+            {"modelspec.lora_default_weight":"0.8","modelspec.is_negative_embedding":"true","modelspec.hash_sha256":"abc",
+             "modelspec.special_format":"format","modelspec.lora_default_confinement":"1"}
+            """)!;
+        ModelInfo cached = JsonConvert.DeserializeObject<ModelInfo>(JsonConvert.SerializeObject(model))!;
+        Assert.Equal(0.8, cached.ToModelSpec().LoraWeight);
+        foreach (string key in model.ExtensionData!.Keys)
+        {
+            Assert.Equal(model.ToModelSpec().GetString(key), cached.ToModelSpec().GetString(key));
+        }
+        model.IsNegativeEmbedding = false;
+        model.LoraDefaultWeight = "";
+        cached = JsonConvert.DeserializeObject<ModelInfo>(JsonConvert.SerializeObject(model))!;
+        Assert.Equal("false", cached.ToModelSpec().GetString(MetadataKeys.NegativeEmbedding));
+        Assert.Null(cached.ToModelSpec().LoraWeight);
+    }
+
+    [Fact]
     public void EditPreservesWireNamesAndDoesNotExposePreviews()
     {
         EditModelMetadataRequest edit = new() { TriggerPhrase = "cue", LoraDefaultWeight = "Infinity", StandardWidth = 512, StandardHeight = 768, PreviewImage = "secret-preview" };
