@@ -38,8 +38,15 @@ public class ModelsEndpoint : IModelsEndpoint
     }
 
     /// <inheritdoc />
-    public async Task<ModelListResponse> ListModelsAsync(string modelType = "Stable-Diffusion", string path = "", int depth = 4, string sortBy = "Name",
-        bool allowRemote = true, bool sortReverse = false, CancellationToken cancellationToken = default)
+    public Task<ModelListResponse> ListModelsAsync(string modelType = "Stable-Diffusion", string path = "", int depth = 4, string sortBy = "Name",
+        bool allowRemote = true, bool sortReverse = false, CancellationToken cancellationToken = default) =>
+        ListModelsCoreAsync(modelType, path, depth, sortBy, allowRemote, sortReverse, false, cancellationToken);
+
+    public Task<ModelListResponse> ListModelsWithDataImagesAsync(string modelType = "Stable-Diffusion", string path = "", int depth = 4, string sortBy = "Name",
+        bool allowRemote = true, bool sortReverse = false, CancellationToken cancellationToken = default) =>
+        ListModelsCoreAsync(modelType, path, depth, sortBy, allowRemote, sortReverse, true, cancellationToken);
+
+    private async Task<ModelListResponse> ListModelsCoreAsync(string modelType, string path, int depth, string sortBy, bool allowRemote, bool sortReverse, bool dataImages, CancellationToken cancellationToken)
     {
         _logger.LogDebug("Listing models of type '{ModelType}' at path '{Path}' with depth={Depth}", modelType, path, depth);
         ModelListResponse response = await _httpClient.PostJsonAsync<ModelListResponse>("ListModels",
@@ -50,7 +57,8 @@ public class ModelsEndpoint : IModelsEndpoint
                 subtype = modelType,
                 sortBy,
                 allowRemote,
-                sortReverse
+                sortReverse,
+                dataImages
             },
             _sessionKey, cancellationToken).ConfigureAwait(false);
         _logger.LogInformation("Retrieved {FolderCount} folders and {FileCount} models for type '{ModelType}' at path '{Path}'",

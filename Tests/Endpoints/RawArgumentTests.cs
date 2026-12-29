@@ -45,8 +45,17 @@ public class RawArgumentTests
         await client.Backends.AddBackendByTypeAsync("example");
         global::SwarmUI.ApiClient.Contracts.Responses.BackendsListResponse list = await client.Backends.ListBackendsAsync(true, true);
         await client.Admin.EditRoleAsync("role", "description", 4, 1, 13, false, null, null, null);
+        await client.Models.ListModelsAsync();
+        Assert.False((bool)bodies["ListModels"]["dataImages"]!);
+        await client.Models.ListModelsWithDataImagesAsync("LoRA", "styles");
+        await client.Generation.RefreshWildcardsAsync();
         await app.StopAsync();
-        Assert.Equal(9, bodies.Count);
+        Assert.Equal(11, bodies.Count);
+        Assert.True((bool)bodies["ListModels"]["dataImages"]!);
+        Assert.Equal("LoRA", (string?)bodies["ListModels"]["subtype"]);
+        Assert.Equal("styles", (string?)bodies["ListModels"]["path"]);
+        Assert.True((bool)bodies["TriggerRefresh"]["strong"]!);
+        Assert.Equal("wildcards", (string?)bodies["TriggerRefresh"]["refreshType"]);
         Assert.Equal("7", (string?)bodies["RestartBackends"]["backend"]);
         Assert.Equal(7, (int)bodies["ToggleBackend"]["backend_id"]!);
         Assert.False((bool)bodies["ToggleBackend"]["enabled"]!);

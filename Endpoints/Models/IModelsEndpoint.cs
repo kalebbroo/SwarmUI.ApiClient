@@ -29,6 +29,10 @@ public interface IModelsEndpoint
     Task<ModelListResponse> ListModelsAsync(string modelType = "Stable-Diffusion", string path = "", int depth = 4, string sortBy = "Name",
         bool allowRemote = true, bool sortReverse = false, CancellationToken cancellationToken = default);
 
+    /// <summary>List models with embedded preview image data instead of image URLs.</summary>
+    Task<ModelListResponse> ListModelsWithDataImagesAsync(string modelType = "Stable-Diffusion", string path = "", int depth = 4, string sortBy = "Name",
+        bool allowRemote = true, bool sortReverse = false, CancellationToken cancellationToken = default);
+
     /// <summary>Gets a detailed description for a specific model using SwarmUI's <c>DescribeModel</c> API.</summary>
     /// <param name="modelName">The model identifier to describe.</param>
     /// <param name="modelType">Logical model subtype, mapped to SwarmUI's <c>subtype</c> field.</param>
