@@ -2,7 +2,7 @@
 
 **Professional C# client library for SwarmUI API**
 
-🚧 **v0.13.0-beta** 🚧
+🚧 **[Beta releases on NuGet](https://www.nuget.org/packages/SwarmUI.ApiClient)** 🚧
 
 SwarmUI.ApiClient is a strongly-typed C# wrapper around the SwarmUI API, providing first-class support for text-to-image generation, model management, presets, user data, backends, and admin operations. The core implementation is in place and covered by unit tests; the API surface may still evolve before a 1.0.0 stable release.
 
@@ -89,8 +89,22 @@ on a server-side extension is visible in the folder tree, the namespace, and the
 // Stock SwarmUI - works against any server
 ModelListResponse models = await client.Models.ListModelsAsync("Stable-Diffusion");
 
-// Extension - requires SwarmUI-MagicPromptExtension installed on the server
-MagicPromptResponse enhanced = await client.Extensions.MagicPrompt.EnhancePromptAsync(request);
+// SwarmUI-LLMAssistant picks the prompt format for the target image model.
+// Replace both example names with models available on your server.
+PromptRewriteResponse rewrite = await client.Extensions.LLMAssistant.RewritePromptAsync(new PromptRewriteRequest
+{
+    Prompt = "A lighthouse at sunrise",
+    ImageModel = "ideogram-4.safetensors",
+    RewriteModel = "my-chat-model",
+    Width = 1024,
+    Height = 768
+});
+if (rewrite.Success && !string.IsNullOrWhiteSpace(rewrite.Text))
+{
+    if (rewrite.FellBack)
+        Console.WriteLine("Using the original wording in the target model's format.");
+    Console.WriteLine(rewrite.Text);
+}
 
 // Extension - requires SwarmUI-AudioLab installed and an enabled Audio Backend
 TextToSpeechResponse speech = await client.Extensions.AudioLab.SynthesizeSpeechAsync(ttsRequest);
@@ -108,7 +122,10 @@ foreach (SwarmExtensionInfo info in client.Extensions.All)
 }
 ```
 
-Supported extensions:
+The rewrite types live in `SwarmUI.ApiClient.Extensions.LLMAssistant.Contracts`. A successful response can
+also carry an intentional skip reason in `Skipped`. Keep `Text` intact when the target expects JSON.
+
+Selected extensions:
 
 - **AudioLab** -- speech synthesis and transcription, audio engine and model management, format
   conversion, DAW projects, and a real-time voice agent session. Build one with
@@ -127,7 +144,7 @@ Supported extensions:
 - **HartsyInference Backend** -- reports which composition features, samplers, and schedulers an
   architecture or checkpoint supports. Its generation parameters live on
   `request.Extensions.HartsyInference` (`HartsyInferenceGenerationParams`).
-- **MagicPrompt** -- prompt enhancement. Registers no generation parameters of its own.
+- **MagicPrompt** -- `client.Extensions.MagicPrompt.EnhancePromptAsync` requires the separate MagicPrompt extension.
 
 Upgrading from before 0.13.0-beta: extension-registered parameters moved off `GenerationRequest`
 itself onto these per-extension groups (a breaking change) -- see the "Breaking changes" section for
@@ -142,7 +159,9 @@ This README gives a high level snapshot. For detailed release notes, see:
 
 - [`Docs/CHANGELOG.md`](./Docs/CHANGELOG.md)
 
-Highlights for the current beta:
+Beta highlights:
+
+- **0.14.0-beta:** Model-aware prompt rewriting, ThreeD routes and AudioLab streaming.
 
 - **0.13.0-beta, breaking:** extension-registered `GenerationRequest` parameters (AudioLab,
   API Backends, HartsyInference, LLM Assistant) moved off the core type onto per-extension groups
@@ -162,7 +181,6 @@ Planned improvements for future releases include:
 - Retry and resilience policies using Polly (configurable via `SwarmClientOptions`).
 - Integration tests against a real SwarmUI instance.
 - Optional examples project / samples that mirror the docs.
-- CI/CD pipeline for automated build, test, pack, and publish to NuGet.
 - Potential multi targeting support for additional .NET versions.
 
 ## Usage
@@ -171,8 +189,7 @@ Planned improvements for future releases include:
 ```csharp
 SwarmClientOptions options = new SwarmClientOptions
 {
-    BaseUrl = "https://hartsy.ai",
-    Authorization = "your-api-key"
+    BaseUrl = "http://localhost:7801"
 };
 await using SwarmClient client = new SwarmClient(options);
 GenerationRequest request = new GenerationRequest
@@ -215,8 +232,7 @@ restarts or rejects one — a Swarm restart never requires restarting your app.
 // namespace, so no extra using directive is needed in a typical host.
 builder.Services.AddSwarmClient(options =>
 {
-    options.BaseUrl = "https://hartsy.ai";
-    options.Authorization = builder.Configuration["SwarmAuth"];
+    options.BaseUrl = builder.Configuration["SwarmBaseUrl"] ?? "http://localhost:7801";
 });
 
 // YourService.cs
