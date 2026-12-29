@@ -20,6 +20,39 @@ namespace SwarmUI.ApiClient.Tests.Extensions.AudioLab
         }
 
         [Fact]
+        public async Task CurrentFieldsAndRoutesMatchAudioLab()
+        {
+            RecordingExtensionHttpClient http = new() { ResponseToReturn = new JObject { ["success"] = true, ["sample_rate"] = 16000, ["url"] = "Audio/tts/test" } };
+            AudioLabEndpoint endpoint = CreateEndpoint(http, new RecordingExtensionWebSocketClient());
+            Assert.Equal(32, endpoint.Extension.Endpoints.Count);
+            Assert.DoesNotContain("ProcessWorkflow", endpoint.Extension.Endpoints);
+            RawSpeechResponse reply = await endpoint.SpeakRawAsync(new() { Text = "test", SampleRate = 16000 });
+            Assert.Equal("AudioLabSpeakRaw", http.LastEndpoint);
+            Assert.Equal(16000, reply.SampleRate);
+            Assert.Equal("Audio/tts/test", reply.Url);
+            await endpoint.WakeConfigureWordAsync(new() { Word = "hey", SmoothingWindow = 2 });
+            Assert.Equal(2, (int)http.LastPayload!["smoothing_window"]!);
+            Assert.Null(http.LastPayload["threshold"]);
+            await endpoint.TranscribeAudioAsync(new() { AudioData = "AAAA", Model = "fast", WordTimestamps = false });
+            Assert.False((bool)http.LastPayload!["word_timestamps"]!);
+            Assert.Equal("fast", (string?)http.LastPayload["model"]);
+        }
+
+        [Fact]
+        public async Task TrainingUsesWebSocketWithServerDefaults()
+        {
+            RecordingExtensionWebSocketClient socket = new() { FramesToReturn = [new JObject { ["done"] = true }] };
+            AudioLabEndpoint endpoint = CreateEndpoint(new RecordingExtensionHttpClient(), socket);
+            await foreach (JObject frame in endpoint.StreamWakeTrainWordAsync(new() { Phrase = "alpha" }))
+            {
+                Assert.True((bool)frame["done"]!);
+            }
+            Assert.Equal("AudioLabWakeTrainWord", socket.LastEndpoint);
+            Assert.Equal("alpha", (string?)socket.LastPayload!["phrase"]);
+            Assert.Null(socket.LastPayload["epochs"]);
+        }
+
+        [Fact]
         public async Task SynthesizeSpeechAsync_MapsRequestToExpectedPayload()
         {
             RecordingExtensionHttpClient httpClient = new RecordingExtensionHttpClient
@@ -136,7 +169,9 @@ namespace SwarmUI.ApiClient.Tests.Extensions.AudioLab
 
             await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
             {
+#pragma warning disable CS0618 // Verify older AudioLab servers.
                 await endpoint.TimeStretchAsync(new AudioTimeStretchRequest { AudioData = "QUJD", Rate = 8.0 }, CancellationToken.None).ConfigureAwait(false);
+#pragma warning restore CS0618
             }).ConfigureAwait(false);
         }
 
@@ -179,7 +214,9 @@ namespace SwarmUI.ApiClient.Tests.Extensions.AudioLab
             };
             AudioLabEndpoint endpoint = CreateEndpoint(httpClient, new RecordingExtensionWebSocketClient());
 
+#pragma warning disable CS0618 // Verify older AudioLab servers.
             AudioInstallationStatusResponse response = await endpoint.GetInstallationStatusAsync(CancellationToken.None).ConfigureAwait(false);
+#pragma warning restore CS0618
 
             Assert.Equal("GetInstallationStatus", httpClient.LastEndpoint);
             Assert.False(httpClient.LastPayload!.HasValues); // no request body
@@ -243,7 +280,9 @@ namespace SwarmUI.ApiClient.Tests.Extensions.AudioLab
             };
             AudioLabEndpoint endpoint = CreateEndpoint(httpClient, new RecordingExtensionWebSocketClient());
 
+#pragma warning disable CS0618 // Verify older AudioLab servers.
             DawProjectSaveResponse response = await endpoint.SaveProjectAsync("my set", "{\"tracks\":[]}", CancellationToken.None).ConfigureAwait(false);
+#pragma warning restore CS0618
 
             Assert.Equal("AudioLabSaveProject", httpClient.LastEndpoint);
             Assert.Equal("my set", httpClient.LastPayload!["name"]?.ToString());
