@@ -187,7 +187,11 @@ public interface IAdminEndpoint
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>A JSON object with <c>success</c> and <c>result</c> fields describing the outcome.</returns>
     /// <remarks>Maps to SwarmUI's <c>/API/UpdateAndRestart</c> route.</remarks>
+    [Obsolete("Current Swarm requires explicit update targets. Use UpdateSelectedAndRestartAsync.")]
     Task<JObject> UpdateAndRestartAsync(bool updateExtensions = false, bool updateBackends = false, bool force = false, CancellationToken cancellationToken = default);
+
+    /// <summary>Use exact extension and backend names returned by CheckForUpdates.</summary>
+    Task<JObject> UpdateSelectedAndRestartAsync(IEnumerable<string>? extensionsToUpdate = null, IEnumerable<string>? backendsToUpdate = null, bool doUpdateServer = false, bool aggressive = false, bool force = false, CancellationToken cancellationToken = default);
 
     /// <summary>Returns a list of all available log types on the server.</summary>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>

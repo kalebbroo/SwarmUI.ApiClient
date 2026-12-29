@@ -14,12 +14,16 @@ public class PresetRequest
     public string Description { get; set; } = string.Empty;
 
     /// <summary>Parameter key-value pairs that make up this preset.</summary>
-    /// <remarks>Keys should match SwarmUI parameter names (for example, <c>model</c>, <c>steps</c>, <c>cfgscale</c>). The <c>PresetsEndpoint</c> shapes this dictionary into the <c>raw.param_map</c> structure expected by SwarmUI's <c>AddNewPreset</c> endpoint.</remarks>
+    /// <remarks>Keys should match SwarmUI parameter names (for example, <c>model</c>, <c>steps</c>, <c>cfgscale</c>). The <c>PresetsEndpoint</c> shapes this dictionary into the <c>param_map</c> structure expected by SwarmUI's <c>AddNewPreset</c> endpoint.</remarks>
     public Dictionary<string, object> Parameters { get; set; } = new Dictionary<string, object>();
 
     /// <summary>Optional base64-encoded image string used as the preview thumbnail for this preset.</summary>
     /// <remarks>Passed directly to SwarmUI's <c>preview_image</c> field. When null or empty, the existing preview (if any) is left unchanged for edits or omitted for new presets.</remarks>
     public string? PreviewImage { get; set; }
+
+    public string? PreviewImageMetadata { get; set; }
+
+    public bool IsStarred { get; set; }
 
     /// <summary>Indicates whether this request should edit an existing preset instead of creating a new one.</summary>
     /// <remarks>When <c>true</c>, SwarmUI expects <see cref="EditingName"/> to indicate which existing preset to modify. When <c>false</c>, a new preset is created using <see cref="Title"/> as the name.</remarks>

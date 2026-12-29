@@ -294,6 +294,20 @@ public class AdminEndpoint : IAdminEndpoint
         return response;
     }
 
+    public Task<JObject> UpdateSelectedAndRestartAsync(IEnumerable<string>? extensionsToUpdate = null, IEnumerable<string>? backendsToUpdate = null, bool doUpdateServer = false, bool aggressive = false, bool force = false, CancellationToken cancellationToken = default)
+    {
+        JObject payload = new()
+        {
+            ["extensionsToUpdate"] = JArray.FromObject(extensionsToUpdate ?? Array.Empty<string>()),
+            ["backendsToUpdate"] = JArray.FromObject(backendsToUpdate ?? Array.Empty<string>()),
+            ["doUpdateServer"] = doUpdateServer,
+            ["aggressive"] = aggressive,
+            ["force"] = force
+        };
+        return _httpClient.PostJsonAsync<JObject>("UpdateAndRestart", payload, _sessionKey, cancellationToken);
+    }
+
+    [Obsolete("Current Swarm requires explicit update targets. Use UpdateSelectedAndRestartAsync.")]
     public async Task<JObject> UpdateAndRestartAsync(bool updateExtensions = false, bool updateBackends = false, bool force = false, CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Admin triggering update and restart (updateExtensions={UpdateExtensions}, updateBackends={UpdateBackends}, force={Force})", updateExtensions, updateBackends, force);
@@ -318,19 +332,10 @@ public class AdminEndpoint : IAdminEndpoint
     {
         ArgumentNullException.ThrowIfNull(types);
         _logger.LogDebug("Admin listing recent log messages");
-        JArray typeArray = JArray.FromObject(types);
-        JObject raw = new()
-        {
-            ["types"] = typeArray
-        };
-        if (lastSequenceIds != null && lastSequenceIds.Count > 0)
-        {
-            JObject lastSeqObject = JObject.FromObject(lastSequenceIds);
-            raw["last_sequence_ids"] = lastSeqObject;
-        }
         JObject payload = new()
         {
-            ["raw"] = raw
+            ["types"] = JArray.FromObject(types),
+            ["last_sequence_ids"] = lastSequenceIds is null ? new JObject() : JObject.FromObject(lastSequenceIds)
         };
         JObject response = await _httpClient.PostJsonAsync<JObject>("ListRecentLogMessages", payload, _sessionKey, cancellationToken).ConfigureAwait(false);
         return response;
@@ -372,15 +377,7 @@ public class AdminEndpoint : IAdminEndpoint
     {
         ArgumentNullException.ThrowIfNull(words);
         _logger.LogDebug("Admin adding language data entries");
-        JArray setArray = JArray.FromObject(words);
-        JObject raw = new()
-        {
-            ["set"] = setArray
-        };
-        JObject payload = new()
-        {
-            ["raw"] = raw
-        };
+        JObject payload = new() { ["set"] = JArray.FromObject(words) };
         JObject _ = await _httpClient.PostJsonAsync<JObject>("DebugLanguageAdd", payload, _sessionKey, cancellationToken).ConfigureAwait(false);
     }
 }
