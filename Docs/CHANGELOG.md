@@ -1,5 +1,12 @@
 # SwarmUI.ApiClient Changelog
 
+## 0.14.0-beta
+
+- Add model-aware prompt rewriting with separate image and writer models, canvas dimensions and explicit fallback results.
+- Add named calls for the remaining audited Swarm and extension routes, including ThreeD and AudioLab streaming. Dynamic responses use JSON.
+- Correct preset, logging, language, backend and role requests. Targeted restarts now send the backend identifier under the key Swarm reads.
+- Keep legacy AudioLab methods for older servers and mark superseded calls obsolete. Regenerate route bindings with tools/generate_routes.py.
+
 ## 0.13.3-beta
 
 Fixes the wire shape of the three settings writes, which SwarmUI could not read.
