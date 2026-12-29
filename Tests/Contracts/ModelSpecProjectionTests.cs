@@ -1,0 +1,37 @@
+using Hartsy.ModelSpec;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using SwarmUI.ApiClient.Contracts.Requests;
+using SwarmUI.ApiClient.Contracts.Responses;
+using SwarmUI.ApiClient.Extensions;
+using Xunit;
+
+namespace SwarmUI.ApiClient.Tests.Contracts;
+
+public class ModelSpecProjectionTests
+{
+    [Fact]
+    public void TypedFactsKeepOpaqueExtensionsAndLeaveTransportAlone()
+    {
+        ModelInfo model = JsonConvert.DeserializeObject<ModelInfo>("""{"name":"m","modelspec.prompt_format":"json","vendor":{"n":[null,2]},"lora_default_weight":"0.65","modelspec.title":"old","title":"current"}""")!;
+        string before = JsonConvert.SerializeObject(model);
+        ModelSpecDocument spec = model.ToModelSpec();
+        Assert.Equal(PromptFormat.Json, spec.Prompt.Format);
+        Assert.Equal(0.65, spec.LoraWeight);
+        Assert.Equal("current", spec.GetString(MetadataKeys.Title));
+        Assert.Equal(2, (int)JObject.Parse(spec.ToJson())["vendor"]!["n"]![1]!);
+        Assert.Equal(before, JsonConvert.SerializeObject(model));
+    }
+
+    [Fact]
+    public void EditPreservesWireNamesAndDoesNotExposePreviews()
+    {
+        EditModelMetadataRequest edit = new() { TriggerPhrase = "cue", LoraDefaultWeight = "Infinity", StandardWidth = 512, StandardHeight = 768, PreviewImage = "secret-preview" };
+        ModelSpecDocument spec = edit.ToModelSpec();
+        Assert.Equal("cue", spec.TriggerPhrase);
+        Assert.Null(spec.LoraWeight);
+        Assert.Equal("512x768", spec.GetString(MetadataKeys.Resolution));
+        Assert.DoesNotContain("secret-preview", spec.ToJson());
+        Assert.DoesNotContain("modelspec.", JsonConvert.SerializeObject(edit));
+    }
+}
