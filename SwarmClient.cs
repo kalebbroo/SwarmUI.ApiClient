@@ -14,6 +14,7 @@ using SwarmUI.ApiClient.Endpoints.Generation;
 using SwarmUI.ApiClient.Endpoints.Models;
 using SwarmUI.ApiClient.Endpoints.Presets;
 using SwarmUI.ApiClient.Endpoints.User;
+using SwarmUI.ApiClient.Endpoints.Server;
 using SwarmUI.ApiClient.Extensions;
 using SwarmUI.ApiClient.Http;
 using SwarmUI.ApiClient.Sessions;
@@ -28,6 +29,7 @@ public class SwarmClient : ISwarmClient
     private readonly SwarmClientOptions _options;
     private readonly ILogger<SwarmClient> _logger;
     private readonly ILoggerFactory? _loggerFactory;
+    private readonly bool _interactiveLogin;
     private readonly Func<HttpClient> _httpClientProvider;
     private readonly HttpClient? _ownedHttpClient;
     private readonly SessionManager _sessionManager;
@@ -53,6 +55,9 @@ public class SwarmClient : ISwarmClient
     /// <summary>Access to administrative endpoints (default session).</summary>
     public IAdminEndpoint Admin { get; }
 
+    /// <summary>Additional stock SwarmUI and bundled extension APIs with JSON responses.</summary>
+    public IServerEndpoint Server { get; }
+
     /// <summary>Access to endpoints added by SwarmUI server extensions (default session).</summary>
     public ISwarmExtensions Extensions { get; }
 
@@ -76,6 +81,11 @@ public class SwarmClient : ISwarmClient
     public SwarmClient(SwarmClientOptions options, Func<HttpClient>? httpClientProvider, ILoggerFactory? loggerFactory = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _interactiveLogin = options.EnableInteractiveLogin;
+        if (_interactiveLogin && (httpClientProvider is not null || options.AuthMode == SwarmAuthMode.SwarmTokenCookie))
+        {
+            throw new ArgumentException("Interactive login requires a standalone client without a configured Swarm cookie.", nameof(options));
+        }
         _loggerFactory = loggerFactory;
         _logger = loggerFactory?.CreateLogger<SwarmClient>() ?? NullLogger<SwarmClient>.Instance;
         if (httpClientProvider is null)
@@ -98,6 +108,7 @@ public class SwarmClient : ISwarmClient
         Presets = new PresetsEndpoint(_swarmHttpClient, SwarmSessionKeys.Default, loggerFactory?.CreateLogger<PresetsEndpoint>());
         User = new UserEndpoint(_swarmHttpClient, SwarmSessionKeys.Default, loggerFactory?.CreateLogger<UserEndpoint>());
         Admin = new AdminEndpoint(_swarmHttpClient, SwarmSessionKeys.Default, loggerFactory?.CreateLogger<AdminEndpoint>());
+        Server = new ServerEndpoint(_swarmHttpClient, _webSocketClient, SwarmSessionKeys.Default);
         Extensions = new SwarmExtensions(_swarmHttpClient, _webSocketClient, SwarmSessionKeys.Default, _options, _sessionManager, loggerFactory);
         _logger.LogInformation("SwarmClient initialized for {BaseUrl}", options.NormalizedBaseUrl);
     }
@@ -143,6 +154,10 @@ public class SwarmClient : ISwarmClient
     /// <inheritdoc />
     public ISwarmClient ForSession(string sessionKey)
     {
+        if (_interactiveLogin)
+        {
+            throw new InvalidOperationException("Interactive login clients cannot share a cookie across session keys.");
+        }
         ArgumentException.ThrowIfNullOrEmpty(sessionKey);
         return new SessionScopedClient(this, sessionKey);
     }
@@ -217,6 +232,7 @@ public class SwarmClient : ISwarmClient
         public IPresetsEndpoint Presets { get; }
         public IUserEndpoint User { get; }
         public IAdminEndpoint Admin { get; }
+        public IServerEndpoint Server { get; }
         public ISwarmExtensions Extensions { get; }
         public ISessionManager Sessions => _root.Sessions;
 
@@ -229,6 +245,7 @@ public class SwarmClient : ISwarmClient
             Presets = new PresetsEndpoint(root._swarmHttpClient, sessionKey, root._loggerFactory?.CreateLogger<PresetsEndpoint>());
             User = new UserEndpoint(root._swarmHttpClient, sessionKey, root._loggerFactory?.CreateLogger<UserEndpoint>());
             Admin = new AdminEndpoint(root._swarmHttpClient, sessionKey, root._loggerFactory?.CreateLogger<AdminEndpoint>());
+            Server = new ServerEndpoint(root._swarmHttpClient, root._webSocketClient, sessionKey);
             Extensions = new SwarmExtensions(root._swarmHttpClient, root._webSocketClient, sessionKey, root._options, root._sessionManager, root._loggerFactory);
         }
 

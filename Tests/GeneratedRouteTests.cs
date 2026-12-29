@@ -27,11 +27,18 @@ public class GeneratedRouteTests
         builder.Logging.ClearProviders();
         await using WebApplication server = builder.Build();
         ConcurrentDictionary<string, (bool Socket, JObject Body)> received = new();
+        int logoutAttempts = 0;
         server.UseWebSockets();
         server.MapPost("/API/GetNewSession", () => Results.Json(new { session_id = "local" }));
         server.Map("/API/{route}", async (HttpContext context) =>
         {
             string route = context.Request.RouteValues["route"]!.ToString()!;
+            if (route == "Logout" && Interlocked.Increment(ref logoutAttempts) == 1)
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsJsonAsync(new { error_id = "invalid_session_id" }, budget.Token);
+                return;
+            }
             if (context.WebSockets.IsWebSocketRequest)
             {
                 using WebSocket socket = await context.WebSockets.AcceptWebSocketAsync();
@@ -51,19 +58,32 @@ public class GeneratedRouteTests
         await server.StartAsync(budget.Token);
         await using SwarmClient client = new(new SwarmClientOptions { BaseUrl = server.Urls.Single() });
         ISwarmClient scoped = client.ForSession("fixture");
+        await using SwarmClient interactive = new(new SwarmClientOptions { BaseUrl = server.Urls.Single(), EnableInteractiveLogin = true });
+        Assert.Throws<InvalidOperationException>(() => interactive.ForSession("another"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => scoped.Server.LoginAsync("fixture", "fixture"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.Server.LogoutAsync());
         string[] rows = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "routes.tsv"));
         int count = 0;
         foreach (string row in rows.Where(line => line.Length > 0 && !line.StartsWith('#')))
         {
             string[] fields = row.Split('\t');
             string route = fields[1];
-            PropertyInfo group = typeof(ISwarmExtensions).GetProperty(fields[0])!;
-            object endpoint = group.GetValue(scoped.Extensions)!;
-            Assert.Contains(route, ((ISwarmExtensionEndpoint)endpoint).Extension.Endpoints);
+            bool core = fields[0] == "Server";
+            PropertyInfo group = (core ? typeof(ISwarmClient) : typeof(ISwarmExtensions)).GetProperty(fields[0])!;
+            ISwarmClient target = route is "Login" or "Logout" ? interactive : scoped;
+            object endpoint = group.GetValue(core ? target : target.Extensions)!;
+            if (!core)
+            {
+                Assert.Contains(route, ((ISwarmExtensionEndpoint)endpoint).Extension.Endpoints);
+            }
             MethodInfo method = group.PropertyType.GetMethod(fields[2] + "Async")!;
             ParameterInfo[] parameters = method.GetParameters();
             object[] arguments = parameters.Select(param => Example(param.ParameterType, budget.Token)).ToArray();
-            JObject expected = new() { ["session_id"] = "local" };
+            JObject expected = new();
+            if (route is not ("Login" or "RegisterBasic" or "RegisterOAuth"))
+            {
+                expected["session_id"] = "local";
+            }
             for (int i = 0; i < parameters.Length - 1; i++)
             {
                 if (arguments[i] is JObject raw)
@@ -96,6 +116,7 @@ public class GeneratedRouteTests
             Assert.All(arguments.OfType<JObject>(), raw => Assert.Single(raw.Properties()));
             count++;
         }
+        Assert.Equal(2, logoutAttempts);
         Assert.True(count > 0);
         Assert.Equal(count, received.Count);
         await server.StopAsync(budget.Token);

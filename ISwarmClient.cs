@@ -8,6 +8,7 @@ using SwarmUI.ApiClient.Endpoints.Generation;
 using SwarmUI.ApiClient.Endpoints.Models;
 using SwarmUI.ApiClient.Endpoints.Presets;
 using SwarmUI.ApiClient.Endpoints.User;
+using SwarmUI.ApiClient.Endpoints.Server;
 using SwarmUI.ApiClient.Extensions;
 using SwarmUI.ApiClient.Sessions;
 
@@ -41,6 +42,9 @@ public interface ISwarmClient : IAsyncDisposable
     /// <summary>Access to administrative endpoints.</summary>
     /// <remarks>Provides user management, role management, server operations, and system management. Requires administrative permissions on the SwarmUI server.</remarks>
     IAdminEndpoint Admin { get; }
+
+    /// <summary>Additional stock SwarmUI and bundled extension APIs with JSON responses.</summary>
+    IServerEndpoint Server { get; }
 
     /// <summary>Access to endpoints added by SwarmUI server extensions, grouped one property per extension.</summary>
     /// <remarks>Nothing under this property is part of stock SwarmUI. Each extension must be installed and configured on the target server before its endpoints will respond. See <c>Extensions/README.md</c> for the supported extension list.</remarks>
