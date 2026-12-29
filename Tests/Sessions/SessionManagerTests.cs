@@ -21,10 +21,12 @@ public class SessionManagerTests
         public int Calls;
         public volatile bool Fail;
         public TimeSpan Latency = TimeSpan.Zero;
+        public Task ResponseGate = Task.CompletedTask;
 
         public async Task<TResponse> PostJsonAsync<TResponse>(string endpoint, object? payload = null, string sessionKey = SwarmSessionKeys.Default, CancellationToken cancellationToken = default) where TResponse : class
         {
             int call = Interlocked.Increment(ref Calls);
+            await ResponseGate.WaitAsync(cancellationToken);
             if (Latency > TimeSpan.Zero)
             {
                 await Task.Delay(Latency, cancellationToken);
@@ -65,18 +67,44 @@ public class SessionManagerTests
         Assert.Equal(1, http.Calls);
     }
 
+    private static async Task<string[]> RaceSessionRequestsAsync(CountingHttpClient http, int count, Func<Task<string>> request)
+    {
+        TaskCompletionSource start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource respond = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        http.ResponseGate = respond.Task;
+        int remaining = count;
+
+        async Task<string> CallerAsync()
+        {
+            await start.Task.ConfigureAwait(false);
+            Task<string> pending;
+            try
+            {
+                pending = request();
+                Assert.False(pending.IsCompleted);
+            }
+            finally
+            {
+                // Keep the HTTP response pending until every caller has joined, without blocking any worker.
+                if (Interlocked.Decrement(ref remaining) == 0)
+                {
+                    respond.SetResult();
+                }
+            }
+            return await pending;
+        }
+
+        Task<string>[] callers = Enumerable.Range(0, count).Select(_ => CallerAsync()).ToArray();
+        start.SetResult();
+        return await Task.WhenAll(callers);
+    }
+
     [Fact]
     public async Task GetOrCreate_SingleFlight_UnderContention()
     {
-        CountingHttpClient http = new() { Latency = TimeSpan.FromMilliseconds(50) };
+        CountingHttpClient http = new();
         using SessionManager manager = Create(http);
-        using Barrier barrier = new(100);
-        Task<string>[] tasks = Enumerable.Range(0, 100).Select(_ => Task.Run(async () =>
-        {
-            barrier.SignalAndWait();
-            return await manager.GetOrCreateSessionAsync();
-        })).ToArray();
-        string[] results = await Task.WhenAll(tasks);
+        string[] results = await RaceSessionRequestsAsync(http, 100, () => manager.GetOrCreateSessionAsync());
         Assert.Single(results.Distinct());
         Assert.Equal(1, http.Calls);
     }
@@ -104,17 +132,10 @@ public class SessionManagerTests
     [Fact]
     public async Task InvalidationStampede_ConvergesOnOneNewSession()
     {
-        CountingHttpClient http = new() { Latency = TimeSpan.FromMilliseconds(20) };
+        CountingHttpClient http = new();
         using SessionManager manager = Create(http);
         string stale = await manager.GetOrCreateSessionAsync();
-        using Barrier barrier = new(50);
-        Task<string>[] tasks = Enumerable.Range(0, 50).Select(_ => Task.Run(async () =>
-        {
-            barrier.SignalAndWait();
-            // Every task saw the same stale session fail: invalidate-and-refresh.
-            return await manager.RefreshSessionAsync(SwarmSessionKeys.Default, stale);
-        })).ToArray();
-        string[] results = await Task.WhenAll(tasks);
+        string[] results = await RaceSessionRequestsAsync(http, 50, () => manager.RefreshSessionAsync(SwarmSessionKeys.Default, stale));
         Assert.Single(results.Distinct());
         Assert.NotEqual(stale, results[0]);
         // Exactly 2 GetNewSession calls total: the original + one shared replacement.
