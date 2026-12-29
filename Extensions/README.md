@@ -9,16 +9,31 @@ visible in the folder tree, the namespace, and the call site.
 
 ## Supported extensions
 
-| Extension | Folder | Accessed via | Endpoints | Repository |
-| --- | --- | --- | --- | --- |
-| AudioLab | `AudioLab/` | `client.Extensions.AudioLab` | 18 | https://github.com/HartsyAI/SwarmUI-AudioLab |
-| LLM Assistant | `LLMAssistant/` | `client.Extensions.LLMAssistant` | 52 | https://github.com/HartsyAI/SwarmUI-LLMAssistant |
-| MagicPrompt | `MagicPrompt/` | `client.Extensions.MagicPrompt` | 1 | https://github.com/HartsyAI/SwarmUI-MagicPromptExtension |
-| API Backends | `APIBackends/` | `client.Extensions.APIBackends` | 1 | https://github.com/HartsyAI/SwarmUI-API-Backends |
-| HartsyInference Backend | `HartsyInference/` | `client.Extensions.HartsyInference` | 5 | https://github.com/HartsyAI/SwarmUI-HartsyInference-Backend |
+| Extension | Folder | Accessed via | Repository |
+| --- | --- | --- | --- |
+| AudioLab | `AudioLab/` | `client.Extensions.AudioLab` | https://github.com/HartsyAI/SwarmUI-AudioLab |
+| LLM Assistant | `LLMAssistant/` | `client.Extensions.LLMAssistant` | https://github.com/HartsyAI/SwarmUI-LLMAssistant |
+| MagicPrompt | `MagicPrompt/` | `client.Extensions.MagicPrompt` | https://github.com/HartsyAI/SwarmUI-MagicPromptExtension |
+| API Backends | `APIBackends/` | `client.Extensions.APIBackends` | https://github.com/HartsyAI/SwarmUI-API-Backends |
+| HartsyInference Backend | `HartsyInference/` | `client.Extensions.HartsyInference` | https://github.com/HartsyAI/SwarmUI-HartsyInference-Backend |
+| ThreeD | `ThreeD/` | `client.Extensions.ThreeD` | https://github.com/HartsyAI/SwarmUI-ThreeD |
+| Cloud backends | `CloudBackends/` | `client.Extensions.CloudBackends` | https://github.com/HartsyAI/SwarmUI-CloudBackends |
+| Model browser | `ModelBrowser/` | `client.Extensions.ModelBrowser` | https://github.com/HartsyAI/SwarmUI-ModelBrowser |
+| Workspaces | `Workspaces/` | `client.Extensions.Workspaces` | https://github.com/HartsyAI/Workspaces |
 
 The exact endpoint names each extension adds are listed in its `ExtensionInfo`, and are reported at
 runtime through `client.Extensions.All`.
+
+MagicPrompt is retained for legacy installations. For prompt enhancement on current installations use
+`client.Extensions.LLMAssistant.RewritePromptAsync`.
+
+## Updating generated routes
+
+`tools/routes.tsv` lists the additional routes by audited server revision. Keep scalar argument names
+and defaults aligned with the server. A `JObject` argument supplies the raw request body. Named arguments
+take precedence over overlapping fields. Results and stream frames retain provider-defined JSON.
+Run `python tools/generate_routes.py` after editing the inventory and `python tools/generate_routes.py --check`
+to verify checked-in output. The client build itself does not require Python.
 
 ## Where audio and LLM work actually happens
 

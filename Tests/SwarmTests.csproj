@@ -18,6 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="../tools/routes.tsv" Link="routes.tsv" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\SwarmUI.ApiClient.csproj" />
   </ItemGroup>
 

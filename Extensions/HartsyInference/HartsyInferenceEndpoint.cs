@@ -11,7 +11,7 @@ namespace SwarmUI.ApiClient.Extensions.HartsyInference;
 
 /// <summary>Implements the endpoints added by the HartsyInference backend SwarmUI extension.</summary>
 /// <remarks>Requires the SwarmUI-HartsyInference-Backend extension on the target server. None of these endpoints exist in stock SwarmUI.</remarks>
-public class HartsyInferenceEndpoint : IHartsyInferenceEndpoint
+public partial class HartsyInferenceEndpoint : IHartsyInferenceEndpoint
 {
     /// <summary>Metadata for the HartsyInference extension backing this endpoint group.</summary>
     public static readonly SwarmExtensionInfo ExtensionInfo = new()
@@ -19,14 +19,14 @@ public class HartsyInferenceEndpoint : IHartsyInferenceEndpoint
         Name = "HartsyInference",
         DisplayName = "HartsyInference Backend",
         RepositoryUrl = "https://github.com/HartsyAI/SwarmUI-HartsyInference-Backend",
-        Endpoints = new string[]
-        {
+        Endpoints = [
             "HartsyInferenceGetSupportedArchs",
             "HartsyInferenceProbeModel",
             "HartsyInferenceListLoadedPipelines",
             "HartsyInferenceGetDeviceInfo",
-            "HartsyInferenceClearCache"
-        }
+            "HartsyInferenceClearCache",
+            .. AdditionalRoutes
+        ]
     };
 
     private readonly ISwarmHttpClient _httpClient;

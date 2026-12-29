@@ -11,7 +11,7 @@ namespace SwarmUI.ApiClient.Extensions.MagicPrompt;
 
 /// <summary>Implements the endpoints added by the MagicPrompt SwarmUI extension.</summary>
 /// <remarks>Requires the MagicPrompt extension to be installed and configured on the target SwarmUI server. None of these endpoints exist in stock SwarmUI.</remarks>
-public class MagicPromptEndpoint : IMagicPromptEndpoint
+public partial class MagicPromptEndpoint : IMagicPromptEndpoint
 {
     /// <summary>Metadata for the MagicPrompt extension backing this endpoint group.</summary>
     public static readonly SwarmExtensionInfo ExtensionInfo = new()
@@ -19,7 +19,11 @@ public class MagicPromptEndpoint : IMagicPromptEndpoint
         Name = "MagicPrompt",
         DisplayName = "MagicPrompt",
         RepositoryUrl = "https://github.com/HartsyAI/SwarmUI-MagicPromptExtension",
-        Endpoints = new string[] { "MagicPromptPhoneHome" }
+        Endpoints =
+        [
+            "MagicPromptPhoneHome",
+            .. AdditionalRoutes
+        ]
     };
 
     private readonly ISwarmHttpClient _httpClient;

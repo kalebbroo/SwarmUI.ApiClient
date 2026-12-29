@@ -12,7 +12,7 @@ namespace SwarmUI.ApiClient.Extensions.LLMAssistant;
 /// The extension registers "LLM" as a SwarmUI model type, so listing LLM model files works through the stock <see cref="ISwarmClient.Models"/> endpoint with the LLM subtype. Use <see cref="GetModelsAsync"/> instead when you need the models a live LLM provider is actually serving.
 ///
 /// Writes that touch shared configuration accept a scope of "personal" or "shared"; shared requires the server side <c>llm_shared_write</c> permission and is rejected without it.</remarks>
-public interface ILLMAssistantEndpoint : ISwarmExtensionEndpoint
+public partial interface ILLMAssistantEndpoint : ISwarmExtensionEndpoint
 {
     /// <summary>Runs a one-shot completion without touching chat threads.</summary>
     /// <param name="request">Completion request. Message is required.</param>

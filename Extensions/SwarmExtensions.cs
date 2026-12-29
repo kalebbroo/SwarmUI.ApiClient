@@ -1,3 +1,6 @@
+using SwarmUI.ApiClient.Extensions.Workspaces;
+using SwarmUI.ApiClient.Extensions.CloudBackends;
+using SwarmUI.ApiClient.Extensions.ModelBrowser;
 using SwarmUI.ApiClient.Extensions.ThreeD;
 using System;
 using System.Collections.Generic;
@@ -16,6 +19,12 @@ namespace SwarmUI.ApiClient.Extensions;
 /// <summary>Provides the extension endpoint groups exposed through <see cref="ISwarmClient.Extensions"/>.</summary>
 public class SwarmExtensions : ISwarmExtensions
 {
+    public IWorkspacesEndpoint Workspaces { get; }
+
+    public ICloudBackendsEndpoint CloudBackends { get; }
+
+    public IModelBrowserEndpoint ModelBrowser { get; }
+
     /// <inheritdoc />
     public IThreeDEndpoint ThreeD { get; }
 
@@ -51,6 +60,9 @@ public class SwarmExtensions : ISwarmExtensions
         ArgumentNullException.ThrowIfNull(webSocketClient);
         ArgumentNullException.ThrowIfNull(sessionKey);
         ThreeD = new ThreeDEndpoint(httpClient, webSocketClient, sessionKey);
+        ModelBrowser = new ModelBrowserEndpoint(httpClient, sessionKey);
+        CloudBackends = new CloudBackendsEndpoint(httpClient, webSocketClient, sessionKey);
+        Workspaces = new WorkspacesEndpoint(httpClient, sessionKey);
         AudioLab = new AudioLabEndpoint(httpClient, webSocketClient, sessionKey, loggerFactory?.CreateLogger<AudioLabEndpoint>());
         LLMAssistant = new LLMAssistantEndpoint(httpClient, webSocketClient, sessionKey, loggerFactory?.CreateLogger<LLMAssistantEndpoint>());
         MagicPrompt = new MagicPromptEndpoint(httpClient, sessionKey, loggerFactory?.CreateLogger<MagicPromptEndpoint>());
@@ -59,6 +71,9 @@ public class SwarmExtensions : ISwarmExtensions
         All = new SwarmExtensionInfo[]
         {
             ThreeDEndpoint.ExtensionInfo,
+            ModelBrowserEndpoint.ExtensionInfo,
+            CloudBackendsEndpoint.ExtensionInfo,
+            WorkspacesEndpoint.ExtensionInfo,
             AudioLabEndpoint.ExtensionInfo,
             LLMAssistantEndpoint.ExtensionInfo,
             MagicPromptEndpoint.ExtensionInfo,
@@ -84,6 +99,9 @@ public class SwarmExtensions : ISwarmExtensions
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(sessionManager);
         ThreeD = new ThreeDEndpoint(httpClient, webSocketClient, sessionKey);
+        ModelBrowser = new ModelBrowserEndpoint(httpClient, sessionKey);
+        CloudBackends = new CloudBackendsEndpoint(httpClient, webSocketClient, sessionKey);
+        Workspaces = new WorkspacesEndpoint(httpClient, sessionKey);
         AudioLab = new AudioLabEndpoint(httpClient, webSocketClient, sessionKey, options, sessionManager, loggerFactory);
         LLMAssistant = new LLMAssistantEndpoint(httpClient, webSocketClient, sessionKey, loggerFactory?.CreateLogger<LLMAssistantEndpoint>());
         MagicPrompt = new MagicPromptEndpoint(httpClient, sessionKey, loggerFactory?.CreateLogger<MagicPromptEndpoint>());
@@ -92,6 +110,9 @@ public class SwarmExtensions : ISwarmExtensions
         All = new SwarmExtensionInfo[]
         {
             ThreeDEndpoint.ExtensionInfo,
+            ModelBrowserEndpoint.ExtensionInfo,
+            CloudBackendsEndpoint.ExtensionInfo,
+            WorkspacesEndpoint.ExtensionInfo,
             AudioLabEndpoint.ExtensionInfo,
             LLMAssistantEndpoint.ExtensionInfo,
             MagicPromptEndpoint.ExtensionInfo,
