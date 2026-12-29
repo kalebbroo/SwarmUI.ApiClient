@@ -113,7 +113,15 @@ public class ModelInfo
 
     /// <summary>True when this embedding is meant for the negative prompt.</summary>
     [JsonProperty("is_negative_embedding")]
-    public bool IsNegativeEmbedding { get; set; }
+    public bool IsNegativeEmbedding
+    {
+        get => DeclaredNegativeEmbedding ?? false;
+        set => DeclaredNegativeEmbedding = value;
+    }
+
+    // Keep absence distinct from a declared false for metadata projections.
+    [JsonIgnore]
+    internal bool? DeclaredNegativeEmbedding { get; private set; }
 
     /// <summary>Preferred LoRA weight as a string, empty when the model does not specify one.</summary>
     [JsonProperty("lora_default_weight")]

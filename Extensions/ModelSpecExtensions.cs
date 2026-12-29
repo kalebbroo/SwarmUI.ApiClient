@@ -45,9 +45,9 @@ public static class ModelSpecExtensions
         Set(MetadataKeys.SpecialFormat, model.SpecialFormat);
         Set(MetadataKeys.Sha256, model.HashSha256);
         Set(MetadataKeys.Tags, model.Tags == null ? null : string.Join(",", model.Tags));
-        if (model.IsNegativeEmbedding)
+        if (model.DeclaredNegativeEmbedding is bool negative)
         {
-            Set(MetadataKeys.NegativeEmbedding, "true");
+            Set(MetadataKeys.NegativeEmbedding, negative ? "true" : "false");
         }
         return ModelSpecDocument.Parse(JsonConvert.SerializeObject(fields));
     }

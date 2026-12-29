@@ -24,6 +24,17 @@ public class ModelSpecProjectionTests
     }
 
     [Fact]
+    public void DeclaredFalseOverridesStaleNegativeEmbeddingButAbsenceKeepsIt()
+    {
+        ModelInfo absent = JsonConvert.DeserializeObject<ModelInfo>("""{"modelspec.is_negative_embedding":"true"}""")!;
+        ModelInfo declared = JsonConvert.DeserializeObject<ModelInfo>("""{"modelspec.is_negative_embedding":"true","is_negative_embedding":false}""")!;
+        Assert.Equal("true", absent.ToModelSpec().GetString(MetadataKeys.NegativeEmbedding));
+        Assert.Equal("false", declared.ToModelSpec().GetString(MetadataKeys.NegativeEmbedding));
+        Assert.False(declared.IsNegativeEmbedding);
+        Assert.DoesNotContain("DeclaredNegativeEmbedding", JsonConvert.SerializeObject(declared));
+    }
+
+    [Fact]
     public void EditPreservesWireNamesAndDoesNotExposePreviews()
     {
         EditModelMetadataRequest edit = new() { TriggerPhrase = "cue", LoraDefaultWeight = "Infinity", StandardWidth = 512, StandardHeight = 768, PreviewImage = "secret-preview" };
