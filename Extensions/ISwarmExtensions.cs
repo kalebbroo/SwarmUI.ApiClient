@@ -1,3 +1,4 @@
+using SwarmUI.ApiClient.Extensions.ThreeD;
 using System.Collections.Generic;
 using SwarmUI.ApiClient.Extensions.APIBackends;
 using SwarmUI.ApiClient.Extensions.AudioLab;
@@ -11,6 +12,9 @@ namespace SwarmUI.ApiClient.Extensions;
 /// <remarks>Each property maps to one extension and requires that extension to be installed on the target SwarmUI server. See <c>Extensions/README.md</c> for the supported extension list.</remarks>
 public interface ISwarmExtensions
 {
+    /// <summary>3D projects, generation and avatar export.</summary>
+    IThreeDEndpoint ThreeD { get; }
+
     /// <summary>Access to the AudioLab extension for speech synthesis, transcription, audio engine management, and DAW projects.</summary>
     IAudioLabEndpoint AudioLab { get; }
 

@@ -1,3 +1,4 @@
+using SwarmUI.ApiClient.Extensions.ThreeD;
 using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
@@ -15,6 +16,9 @@ namespace SwarmUI.ApiClient.Extensions;
 /// <summary>Provides the extension endpoint groups exposed through <see cref="ISwarmClient.Extensions"/>.</summary>
 public class SwarmExtensions : ISwarmExtensions
 {
+    /// <inheritdoc />
+    public IThreeDEndpoint ThreeD { get; }
+
     /// <inheritdoc />
     public IAudioLabEndpoint AudioLab { get; }
 
@@ -46,6 +50,7 @@ public class SwarmExtensions : ISwarmExtensions
         ArgumentNullException.ThrowIfNull(httpClient);
         ArgumentNullException.ThrowIfNull(webSocketClient);
         ArgumentNullException.ThrowIfNull(sessionKey);
+        ThreeD = new ThreeDEndpoint(httpClient, webSocketClient, sessionKey);
         AudioLab = new AudioLabEndpoint(httpClient, webSocketClient, sessionKey, loggerFactory?.CreateLogger<AudioLabEndpoint>());
         LLMAssistant = new LLMAssistantEndpoint(httpClient, webSocketClient, sessionKey, loggerFactory?.CreateLogger<LLMAssistantEndpoint>());
         MagicPrompt = new MagicPromptEndpoint(httpClient, sessionKey, loggerFactory?.CreateLogger<MagicPromptEndpoint>());
@@ -53,6 +58,7 @@ public class SwarmExtensions : ISwarmExtensions
         HartsyInference = new HartsyInferenceEndpoint(httpClient, sessionKey, loggerFactory?.CreateLogger<HartsyInferenceEndpoint>());
         All = new SwarmExtensionInfo[]
         {
+            ThreeDEndpoint.ExtensionInfo,
             AudioLabEndpoint.ExtensionInfo,
             LLMAssistantEndpoint.ExtensionInfo,
             MagicPromptEndpoint.ExtensionInfo,
@@ -77,6 +83,7 @@ public class SwarmExtensions : ISwarmExtensions
         ArgumentNullException.ThrowIfNull(sessionKey);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(sessionManager);
+        ThreeD = new ThreeDEndpoint(httpClient, webSocketClient, sessionKey);
         AudioLab = new AudioLabEndpoint(httpClient, webSocketClient, sessionKey, options, sessionManager, loggerFactory);
         LLMAssistant = new LLMAssistantEndpoint(httpClient, webSocketClient, sessionKey, loggerFactory?.CreateLogger<LLMAssistantEndpoint>());
         MagicPrompt = new MagicPromptEndpoint(httpClient, sessionKey, loggerFactory?.CreateLogger<MagicPromptEndpoint>());
@@ -84,6 +91,7 @@ public class SwarmExtensions : ISwarmExtensions
         HartsyInference = new HartsyInferenceEndpoint(httpClient, sessionKey, loggerFactory?.CreateLogger<HartsyInferenceEndpoint>());
         All = new SwarmExtensionInfo[]
         {
+            ThreeDEndpoint.ExtensionInfo,
             AudioLabEndpoint.ExtensionInfo,
             LLMAssistantEndpoint.ExtensionInfo,
             MagicPromptEndpoint.ExtensionInfo,
