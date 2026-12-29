@@ -33,4 +33,16 @@ public class ChatCompletionRequest
     /// <summary>Assistant whose instruction and parameters should be resolved. Falls back to the caller's active assistant when null.</summary>
     [JsonProperty("assistantId", NullValueHandling = NullValueHandling.Ignore)]
     public string? AssistantId { get; set; }
+
+    [JsonProperty("device", NullValueHandling = NullValueHandling.Ignore)]
+    public string? Device { get; set; }
+
+    [JsonProperty("backendId", NullValueHandling = NullValueHandling.Ignore)]
+    public int? BackendId { get; set; }
+
+    [JsonProperty("loops", NullValueHandling = NullValueHandling.Ignore)]
+    public int? Loops { get; set; }
+
+    [JsonProperty("enableThinking", NullValueHandling = NullValueHandling.Ignore)]
+    public string? EnableThinking { get; set; }
 }

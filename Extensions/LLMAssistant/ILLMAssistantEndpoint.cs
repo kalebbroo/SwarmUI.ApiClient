@@ -378,4 +378,10 @@ public interface ILLMAssistantEndpoint : ISwarmExtensionEndpoint
     /// <returns>Whether the clear succeeded.</returns>
     /// <remarks>Calls the <c>LLMAssistantClearUserProfile</c> endpoint. This is irreversible.</remarks>
     Task<LLMAssistantResponse> ClearUserProfileAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Apply the server's model-specific prompt rewrite policy.</summary>
+    Task<PromptRewriteResponse> RewritePromptAsync(PromptRewriteRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>List models with optional local pagination, search and refresh.</summary>
+    Task<LLMModelsResponse> GetModelPageAsync(LLMModelsRequest request, CancellationToken cancellationToken = default);
 }
