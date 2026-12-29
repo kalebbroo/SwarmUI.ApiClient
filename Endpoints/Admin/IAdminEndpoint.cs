@@ -71,7 +71,7 @@ public interface IAdminEndpoint
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <remarks>Maps to SwarmUI's <c>/API/AdminAddRole</c> route.
     /// Additional role details (description, permissions, limits) can be configured
-    /// via <see cref="EditRoleAsync"/> after creation.</remarks>
+    /// via <c>EditRoleAsync</c> after creation.</remarks>
     Task AddRoleAsync(string name, CancellationToken cancellationToken = default);
 
     /// <summary>Deletes an existing permission role.</summary>
@@ -94,7 +94,11 @@ public interface IAdminEndpoint
     /// <param name="permissions">List of permission node identifiers to enable for this role.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <remarks>Maps to SwarmUI's <c>/API/AdminEditRole</c> route.</remarks>
+    [Obsolete("Current Swarm requires maxQueued. Use the overload accepting this limit.")]
     Task EditRoleAsync(string name, string description, int maxOutpathDepth, int maxT2iSimultaneous, bool allowUnsafeOutpaths, IEnumerable<string>? modelWhitelist,
+        IEnumerable<string>? modelBlacklist, IEnumerable<string>? permissions, CancellationToken cancellationToken = default);
+
+    Task EditRoleAsync(string name, string description, int maxOutpathDepth, int maxT2iSimultaneous, int maxQueued, bool allowUnsafeOutpaths, IEnumerable<string>? modelWhitelist,
         IEnumerable<string>? modelBlacklist, IEnumerable<string>? permissions, CancellationToken cancellationToken = default);
 
     /// <summary>Lists all defined permission roles and their properties.</summary>

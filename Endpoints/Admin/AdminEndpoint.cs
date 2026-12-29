@@ -157,7 +157,16 @@ public class AdminEndpoint : IAdminEndpoint
         _logger.LogInformation("Admin deleted role '{RoleName}'", name);
     }
 
-    public async Task EditRoleAsync(string name, string description, int maxOutpathDepth, int maxT2iSimultaneous, bool allowUnsafeOutpaths, IEnumerable<string>? modelWhitelist,
+    [Obsolete("Current Swarm requires maxQueued. Use the overload accepting this limit.")]
+    public Task EditRoleAsync(string name, string description, int maxOutpathDepth, int maxT2iSimultaneous, bool allowUnsafeOutpaths, IEnumerable<string>? modelWhitelist,
+        IEnumerable<string>? modelBlacklist, IEnumerable<string>? permissions, CancellationToken cancellationToken = default) =>
+        EditRoleCoreAsync(name, description, maxOutpathDepth, maxT2iSimultaneous, null, allowUnsafeOutpaths, modelWhitelist, modelBlacklist, permissions, cancellationToken);
+
+    public Task EditRoleAsync(string name, string description, int maxOutpathDepth, int maxT2iSimultaneous, int maxQueued, bool allowUnsafeOutpaths, IEnumerable<string>? modelWhitelist,
+        IEnumerable<string>? modelBlacklist, IEnumerable<string>? permissions, CancellationToken cancellationToken = default) =>
+        EditRoleCoreAsync(name, description, maxOutpathDepth, maxT2iSimultaneous, maxQueued, allowUnsafeOutpaths, modelWhitelist, modelBlacklist, permissions, cancellationToken);
+
+    private async Task EditRoleCoreAsync(string name, string description, int maxOutpathDepth, int maxT2iSimultaneous, int? maxQueued, bool allowUnsafeOutpaths, IEnumerable<string>? modelWhitelist,
         IEnumerable<string>? modelBlacklist, IEnumerable<string>? permissions, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -168,7 +177,6 @@ public class AdminEndpoint : IAdminEndpoint
         {
             throw new ArgumentException("Role description cannot be null or empty", nameof(description));
         }
-        // The AdminEditRole API is documented as taking comma-separated strings — that IS the server contract.
         // Consequence: model names containing commas cannot be expressed in role lists (server-side limitation).
         string whitelistString = modelWhitelist == null ? string.Empty : string.Join(",", modelWhitelist);
         string blacklistString = modelBlacklist == null ? string.Empty : string.Join(",", modelBlacklist);
@@ -185,6 +193,10 @@ public class AdminEndpoint : IAdminEndpoint
             ["model_blacklist"] = blacklistString,
             ["permissions"] = permissionsString
         };
+        if (maxQueued.HasValue)
+        {
+            payload["max_queued"] = maxQueued.Value;
+        }
         JObject _ = await _httpClient.PostJsonAsync<JObject>("AdminEditRole", payload, _sessionKey, cancellationToken).ConfigureAwait(false);
     }
 

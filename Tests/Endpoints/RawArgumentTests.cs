@@ -24,6 +24,11 @@ public class RawArgumentTests
         {
             using StreamReader reader = new(context.Request.Body);
             bodies[context.Request.RouteValues["route"]!.ToString()!] = JObject.Parse(await reader.ReadToEndAsync());
+            if (context.Request.RouteValues["route"]!.ToString() == "ListBackends")
+            {
+                await context.Response.WriteAsync("""{"7":{"id":7,"enabled":true,"vendor":{"name":"x"}},"metadata":{}}""");
+                return;
+            }
             await context.Response.WriteAsJsonAsync(new { success = true });
         });
         app.Urls.Add("http://127.0.0.1:0");
@@ -35,8 +40,22 @@ public class RawArgumentTests
         Assert.Empty((JObject)bodies["ListRecentLogMessages"]["last_sequence_ids"]!);
         await client.Admin.ListRecentLogMessagesAsync(["Info"], new() { ["Info"] = 10 });
         await client.Admin.UpdateSelectedAndRestartAsync(["first"], ["second"], doUpdateServer: true, force: true);
+        await client.Backends.RestartBackendsAsync("7");
+        await client.Backends.SetBackendEnabledAsync(7, false);
+        await client.Backends.AddBackendByTypeAsync("example");
+        global::SwarmUI.ApiClient.Contracts.Responses.BackendsListResponse list = await client.Backends.ListBackendsAsync(true, true);
+        await client.Admin.EditRoleAsync("role", "description", 4, 1, 13, false, null, null, null);
         await app.StopAsync();
-        Assert.Equal(4, bodies.Count);
+        Assert.Equal(9, bodies.Count);
+        Assert.Equal("7", (string?)bodies["RestartBackends"]["backend"]);
+        Assert.Equal(7, (int)bodies["ToggleBackend"]["backend_id"]!);
+        Assert.False((bool)bodies["ToggleBackend"]["enabled"]!);
+        Assert.Equal("example", (string?)bodies["AddNewBackend"]["type_id"]);
+        Assert.True((bool)bodies["ListBackends"]["nonreal"]!);
+        Assert.True((bool)bodies["ListBackends"]["full_data"]!);
+        Assert.Equal(7L, Assert.Single(list.Backends!)["id"]);
+        Assert.True(list.RawData!.ContainsKey("metadata"));
+        Assert.Equal(13, (int)bodies["AdminEditRole"]["max_queued"]!);
         foreach (JObject body in bodies.Values)
         {
             Assert.Null(body["raw"]);
