@@ -1,3 +1,4 @@
+using Hartsy.ModelSpec;
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
@@ -113,15 +114,37 @@ public class ModelInfo
 
     /// <summary>True when this embedding is meant for the negative prompt.</summary>
     [JsonProperty("is_negative_embedding")]
-    public bool IsNegativeEmbedding { get; set; }
+    public bool IsNegativeEmbedding
+    {
+        get => DeclaredNegativeEmbedding ?? false;
+        set => DeclaredNegativeEmbedding = value;
+    }
+
+    // Keep absence distinct from a declared false for metadata projections.
+    [JsonIgnore]
+    internal bool? DeclaredNegativeEmbedding { get; private set; }
 
     /// <summary>Preferred LoRA weight as a string, empty when the model does not specify one.</summary>
     [JsonProperty("lora_default_weight")]
-    public string LoraDefaultWeight { get; set; } = string.Empty;
+    public string LoraDefaultWeight
+    {
+        get => DeclaredLoraDefaultWeight ?? string.Empty;
+        set => DeclaredLoraDefaultWeight = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredLoraDefaultWeight { get; private set; }
 
     /// <summary>Preferred LoRA section confinement as a string, empty when the model does not specify one.</summary>
     [JsonProperty("lora_default_confinement")]
-    public string LoraDefaultConfinement { get; set; } = string.Empty;
+    public string LoraDefaultConfinement
+    {
+        get => DeclaredLoraDefaultConfinement ?? string.Empty;
+        set => DeclaredLoraDefaultConfinement = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredLoraDefaultConfinement { get; private set; }
 
     /// <summary>True when the model file is present on the server rather than remote-only.</summary>
     [JsonProperty("local")]
@@ -141,11 +164,34 @@ public class ModelInfo
 
     /// <summary>Same value as <see cref="Hash"/>; the server sends both names.</summary>
     [JsonProperty("hash_sha256")]
-    public string HashSha256 { get; set; } = string.Empty;
+    public string HashSha256
+    {
+        get => DeclaredHashSha256 ?? string.Empty;
+        set => DeclaredHashSha256 = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredHashSha256 { get; private set; }
 
     /// <summary>Special storage format such as a quantization marker, empty for ordinary files.</summary>
     [JsonProperty("special_format")]
-    public string SpecialFormat { get; set; } = string.Empty;
+    public string SpecialFormat
+    {
+        get => DeclaredSpecialFormat ?? string.Empty;
+        set => DeclaredSpecialFormat = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredSpecialFormat { get; private set; }
+
+    // Json.NET checks these before writing. Never manufacture an explicit override of a legacy declaration on cache round trips.
+    public bool ShouldSerializeIsNegativeEmbedding() => DeclaredNegativeEmbedding.HasValue || !HasLegacy(MetadataKeys.NegativeEmbedding);
+    public bool ShouldSerializeLoraDefaultWeight() => DeclaredLoraDefaultWeight != null || !HasLegacy(MetadataKeys.LoraDefaultWeight);
+    public bool ShouldSerializeLoraDefaultConfinement() => DeclaredLoraDefaultConfinement != null || !HasLegacy(MetadataKeys.LoraDefaultConfinement);
+    public bool ShouldSerializeHashSha256() => DeclaredHashSha256 != null || !HasLegacy(MetadataKeys.Sha256);
+    public bool ShouldSerializeSpecialFormat() => DeclaredSpecialFormat != null || !HasLegacy(MetadataKeys.SpecialFormat);
+
+    private bool HasLegacy(string key) => ExtensionData?.ContainsKey(key) == true;
 
     /// <summary>Any field the server sends that this type does not map, so a newer server loses nothing.</summary>
     [JsonExtensionData]
