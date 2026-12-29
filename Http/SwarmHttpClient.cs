@@ -71,6 +71,10 @@ public class SwarmHttpClient : ISwarmHttpClient
             {
                 return await ExecuteAttemptAsync<TResponse>(endpoint, basePayload, sessionKey, cancellationToken).ConfigureAwait(false);
             }
+            catch (SwarmSessionException) when (endpoint.Equals("Logout", StringComparison.OrdinalIgnoreCase))
+            {
+                return await ExecuteAttemptAsync<TResponse>(endpoint, basePayload, sessionKey, cancellationToken).ConfigureAwait(false);
+            }
             finally
             {
                 _sessionManager.InvalidateSession(sessionKey, null);

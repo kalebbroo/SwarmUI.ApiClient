@@ -27,11 +27,18 @@ public class GeneratedRouteTests
         builder.Logging.ClearProviders();
         await using WebApplication server = builder.Build();
         ConcurrentDictionary<string, (bool Socket, JObject Body)> received = new();
+        int logoutAttempts = 0;
         server.UseWebSockets();
         server.MapPost("/API/GetNewSession", () => Results.Json(new { session_id = "local" }));
         server.Map("/API/{route}", async (HttpContext context) =>
         {
             string route = context.Request.RouteValues["route"]!.ToString()!;
+            if (route == "Logout" && Interlocked.Increment(ref logoutAttempts) == 1)
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsJsonAsync(new { error_id = "invalid_session_id" }, budget.Token);
+                return;
+            }
             if (context.WebSockets.IsWebSocketRequest)
             {
                 using WebSocket socket = await context.WebSockets.AcceptWebSocketAsync();
@@ -109,6 +116,7 @@ public class GeneratedRouteTests
             Assert.All(arguments.OfType<JObject>(), raw => Assert.Single(raw.Properties()));
             count++;
         }
+        Assert.Equal(2, logoutAttempts);
         Assert.True(count > 0);
         Assert.Equal(count, received.Count);
         await server.StopAsync(budget.Token);
