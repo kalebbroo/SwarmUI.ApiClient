@@ -24,6 +24,7 @@ public interface IBackendsEndpoint
     /// <returns>Response confirming backend was added successfully.</returns>
     /// <exception cref="ArgumentException">Thrown if type or address is null or empty.</exception>
     /// <remarks>Maps to SwarmUI's backend-add endpoint. The backend is validated, persisted in configuration, and will auto-start on server restart.</remarks>
+    [Obsolete("Use AddBackendByTypeAsync, then configure the backend through EditBackendAsync.")]
     Task<JObject> AddNewBackendAsync(string type, string address, string name, CancellationToken cancellationToken = default);
 
     /// <summary>Toggles a backend server on or off.</summary>
@@ -33,6 +34,7 @@ public interface IBackendsEndpoint
     /// <returns>Response confirming the toggle operation.</returns>
     /// <exception cref="ArgumentException">Thrown if backendId is null or empty.</exception>
     /// <remarks>Temporarily disables or re-enables a backend without deleting its configuration. Disabled backends stop receiving new jobs while existing jobs complete and models remain loaded.</remarks>
+    [Obsolete("Use SetBackendEnabledAsync with an explicit enabled state.")]
     Task ToggleBackendAsync(string backendId, CancellationToken cancellationToken = default);
 
     /// <summary>Restarts backend servers to recover from errors or apply configuration changes.</summary>
@@ -41,4 +43,10 @@ public interface IBackendsEndpoint
     /// <returns>Response confirming the restart operation.</returns>
     /// <remarks>Restarting one or all backends may briefly interrupt generation capacity but is useful for recovery, memory cleanup, and applying configuration changes.</remarks>
     Task RestartBackendsAsync(string? backendId = null, CancellationToken cancellationToken = default);
+
+    Task<BackendsListResponse> ListBackendsAsync(bool includeNonReal, bool fullData, CancellationToken cancellationToken = default);
+
+    Task<JObject> AddBackendByTypeAsync(string typeId, CancellationToken cancellationToken = default);
+
+    Task SetBackendEnabledAsync(int backendId, bool enabled, CancellationToken cancellationToken = default);
 }

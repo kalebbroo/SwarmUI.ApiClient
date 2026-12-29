@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -31,12 +32,35 @@ public class BackendsEndpoint : IBackendsEndpoint
     /// <summary>Lists configured backend servers with their status and configuration.</summary>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>List of all backends with their current status and details.</returns>
-    public async Task<BackendsListResponse> ListBackendsAsync(CancellationToken cancellationToken = default)
+    public Task<BackendsListResponse> ListBackendsAsync(CancellationToken cancellationToken = default) =>
+        ListBackendsAsync(false, false, cancellationToken);
+
+    public async Task<BackendsListResponse> ListBackendsAsync(bool includeNonReal, bool fullData, CancellationToken cancellationToken = default)
     {
-        _logger.LogDebug("Listing backend servers");
-        BackendsListResponse response = await _httpClient.PostJsonAsync<BackendsListResponse>("ListBackends", payload: null, _sessionKey, cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("Retrieved {BackendCount} backend servers", response.Backends?.Count ?? 0);
+        BackendsListResponse response = await _httpClient.PostJsonAsync<BackendsListResponse>("ListBackends", new { nonreal = includeNonReal, full_data = fullData }, _sessionKey, cancellationToken).ConfigureAwait(false);
+        if (response.Backends is not { Count: > 0 } && response.RawData is not null)
+        {
+            response.Backends ??= [];
+            foreach ((string key, object value) in response.RawData)
+            {
+                if (int.TryParse(key, out _) && value is JObject backend)
+                {
+                    response.Backends.Add(backend.ToObject<Dictionary<string, object>>()!);
+                }
+            }
+        }
         return response;
+    }
+
+    public Task<JObject> AddBackendByTypeAsync(string typeId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeId);
+        return _httpClient.PostJsonAsync<JObject>("AddNewBackend", new { type_id = typeId }, _sessionKey, cancellationToken);
+    }
+
+    public async Task SetBackendEnabledAsync(int backendId, bool enabled, CancellationToken cancellationToken = default)
+    {
+        await _httpClient.PostJsonAsync<JObject>("ToggleBackend", new { backend_id = backendId, enabled }, _sessionKey, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Adds a new backend server to the SwarmUI backend pool.</summary>
@@ -46,6 +70,7 @@ public class BackendsEndpoint : IBackendsEndpoint
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>Response confirming backend was added successfully.</returns>
     /// <exception cref="ArgumentException">Thrown if type or address is null or empty.</exception>
+    [Obsolete("Use AddBackendByTypeAsync, then configure the backend through EditBackendAsync.")]
     public async Task<JObject> AddNewBackendAsync(string type, string address, string name, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(type))
@@ -72,6 +97,7 @@ public class BackendsEndpoint : IBackendsEndpoint
     /// <param name="backendId">Unique identifier of the backend to toggle (from ListBackendsAsync).</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <exception cref="ArgumentException">Thrown if backendId is null or empty.</exception>
+    [Obsolete("Use SetBackendEnabledAsync with an explicit enabled state.")]
     public async Task ToggleBackendAsync(string backendId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(backendId))
@@ -97,7 +123,7 @@ public class BackendsEndpoint : IBackendsEndpoint
         JObject payload = new();
         if (!restartingAll)
         {
-            payload["backend_id"] = backendId;
+            payload["backend"] = backendId;
         }
         JObject _ = await _httpClient.PostJsonAsync<JObject>("RestartBackends", payload, _sessionKey, cancellationToken).ConfigureAwait(false);
         _logger.LogInformation("Backends restarted successfully {Scope}", restartingAll ? "(all)" : $": {backendId}");
