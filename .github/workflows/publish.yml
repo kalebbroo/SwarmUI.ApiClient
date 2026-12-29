@@ -1,21 +1,29 @@
 name: Publish to NuGet
 
 on:
+  workflow_dispatch: # Verify authentication on main without uploading.
   push:
     tags: ['v*']
 
 jobs:
   publish:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: '8.0.x'
 
       - name: Verify tag matches project version
+        if: github.event_name == 'push'
         run: |
           PROJECT_VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' SwarmUI.ApiClient.csproj)
           TAG_VERSION="${GITHUB_REF_NAME#v}"
@@ -42,5 +50,17 @@ jobs:
       - name: Pack
         run: dotnet pack SwarmUI.ApiClient.csproj -c Release --no-build -o "$RUNNER_TEMP/nupkg"
 
-      - name: Push to NuGet
-        run: dotnet nuget push "$RUNNER_TEMP"/nupkg/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: Authenticate with NuGet Trusted Publishing
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: nuget
+        with:
+          user: kalebbroo
+
+      - name: Verify credentials and publish tagged releases
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          test -n "$NUGET_API_KEY"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            dotnet nuget push "$RUNNER_TEMP"/nupkg/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          fi
