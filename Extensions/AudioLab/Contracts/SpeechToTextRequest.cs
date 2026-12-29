@@ -17,6 +17,18 @@ public class SpeechToTextRequest
     [JsonProperty("provider_id", NullValueHandling = NullValueHandling.Ignore)]
     public string? ProviderId { get; set; }
 
+    [JsonProperty("task", NullValueHandling = NullValueHandling.Ignore)]
+    public string? Task { get; set; }
+
+    [JsonProperty("model", NullValueHandling = NullValueHandling.Ignore)]
+    public string? Model { get; set; }
+
+    [JsonProperty("word_timestamps", NullValueHandling = NullValueHandling.Ignore)]
+    public bool? WordTimestamps { get; set; }
+
+    [JsonProperty("align_text", NullValueHandling = NullValueHandling.Ignore)]
+    public string? AlignText { get; set; }
+
     /// <summary>Additional transcription options.</summary>
     [JsonProperty("options")]
     public SpeechToTextOptions Options { get; set; } = new();

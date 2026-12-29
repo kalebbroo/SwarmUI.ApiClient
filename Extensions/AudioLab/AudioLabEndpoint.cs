@@ -27,22 +27,36 @@ public class AudioLabEndpoint : IAudioLabEndpoint
         {
             "ProcessTTS",
             "ProcessSTT",
+            "AudioLabAlignLyrics",
+            "AudioLabSpeakRaw",
+            "AudioLabPlanScore",
+            "AudioLabTranscribeScore",
+            "AudioLabDuplexOptions",
+            "AudioLabDuplexRespond",
+            "AudioLabVoiceAgentOptions",
+            "AudioLabWakeStatus",
+            "AudioLabWakeRecentDetections",
+            "AudioLabWakeListWords",
+            "AudioLabWakeSendStatus",
+            "AudioLabWakeListSpeakers",
+            "AudioLabWakeGetSettings",
+            "AudioLabWakeSaveSettings",
+            "AudioLabWakeStart",
+            "AudioLabWakeStop",
+            "AudioLabWakeConfigureWord",
+            "AudioLabWakeEnrollSpeaker",
+            "AudioLabWakeRemoveSpeaker",
+            "AudioLabWakeTrainWord",
+            "AudioLabWakeEvents",
+            "AudioLabWakeIngest",
+            "AudioLabDuplexSession",
             "ProcessAudio",
-            "ProcessWorkflow",
-            "GetAllProvidersStatus",
-            "GetInstallationStatus",
             "AudioLabVoiceSession",
             "AudioLabListEngines",
             "AudioLabInstallEngine",
             "AudioLabInstallAllModels",
             "AudioLabUninstallEngine",
             "AudioLabRemoveAllModels",
-            "ConvertAudioFormat",
-            "AudioLabTimeStretch",
-            "AudioLabSaveProject",
-            "AudioLabLoadProject",
-            "AudioLabListProjects",
-            "AudioLabDeleteProject"
         }
     };
 
@@ -133,6 +147,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<AudioWorkflowResponse> ProcessWorkflowAsync(AudioWorkflowRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -147,6 +162,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<AudioProvidersStatusResponse> GetProvidersStatusAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Listing audio providers");
@@ -156,6 +172,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<AudioInstallationStatusResponse> GetInstallationStatusAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Checking audio installation status");
@@ -252,6 +269,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<AudioFormatConversionResponse> ConvertAudioFormatAsync(AudioFormatConversionRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -266,6 +284,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<AudioTimeStretchResponse> TimeStretchAsync(AudioTimeStretchRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -286,6 +305,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<DawProjectSaveResponse> SaveProjectAsync(string name, string projectJson, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -308,6 +328,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<DawProjectResponse> LoadProjectAsync(string name, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -325,6 +346,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<DawProjectListResponse> ListProjectsAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Listing DAW projects");
@@ -334,6 +356,7 @@ public class AudioLabEndpoint : IAudioLabEndpoint
     }
 
     /// <inheritdoc />
+    [System.Obsolete("Legacy AudioLab servers only. Current releases no longer register this route.")]
     public async Task<DawProjectDeleteResponse> DeleteProjectAsync(string name, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -387,5 +410,86 @@ public class AudioLabEndpoint : IAudioLabEndpoint
         {
             _logger.LogWarning("{Operation} failed: {Error} ({ErrorCode})", operation, response.Error ?? "Unknown error", response.ErrorCode ?? "no code");
         }
+    }
+
+    public Task<JObject> AlignLyricsAsync(LyricsAlignmentRequest request, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabAlignLyrics", request, _sessionKey, cancellationToken);
+
+    public Task<RawSpeechResponse> SpeakRawAsync(RawSpeechRequest request, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<RawSpeechResponse>("AudioLabSpeakRaw", request, _sessionKey, cancellationToken);
+
+    public Task<JObject> PlanScoreAsync(ScorePlanRequest request, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabPlanScore", request, _sessionKey, cancellationToken);
+
+    public Task<JObject> TranscribeScoreAsync(ScoreTranscriptionRequest request, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabTranscribeScore", request, _sessionKey, cancellationToken);
+
+    public Task<JObject> DuplexOptionsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabDuplexOptions", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> DuplexRespondAsync(DuplexRecordingRequest request, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabDuplexRespond", request, _sessionKey, cancellationToken);
+
+    public Task<JObject> VoiceAgentOptionsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabVoiceAgentOptions", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeStatusAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeStatus", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeRecentDetectionsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeRecentDetections", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeListWordsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeListWords", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeSendStatusAsync(string deviceId, string state, string? detail = null, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeSendStatus", new { device_id = deviceId, state, detail }, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeListSpeakersAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeListSpeakers", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeGetSettingsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeGetSettings", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeSaveSettingsAsync(JObject settings, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeSaveSettings", new { settings }, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeStartAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeStart", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeStopAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeStop", null, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeConfigureWordAsync(WakeWordConfiguration request, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeConfigureWord", request, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeEnrollSpeakerAsync(string name, string[] clips, string? phrase = null, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeEnrollSpeaker", new { name, clips, phrase }, _sessionKey, cancellationToken);
+
+    public Task<JObject> WakeRemoveSpeakerAsync(string name, CancellationToken cancellationToken = default) =>
+        _httpClient.PostJsonAsync<JObject>("AudioLabWakeRemoveSpeaker", new { name }, _sessionKey, cancellationToken);
+
+    public IAsyncEnumerable<JObject> StreamWakeTrainWordAsync(WakeTrainingRequest request, CancellationToken cancellationToken = default) =>
+        _webSocketClient.StreamFramesAsync("AudioLabWakeTrainWord", JObject.FromObject(request), _sessionKey, cancellationToken);
+
+    public IAsyncEnumerable<JObject> StreamWakeEventsAsync(CancellationToken cancellationToken = default) =>
+        _webSocketClient.StreamFramesAsync("AudioLabWakeEvents", new JObject(), _sessionKey, cancellationToken);
+
+    public Task<AudioLiveConnection> ConnectWakeIngestAsync(CancellationToken cancellationToken = default) =>
+        ConnectLiveAsync("AudioLabWakeIngest", new JObject(), cancellationToken);
+
+    public Task<AudioLiveConnection> ConnectDuplexSessionAsync(JObject start, CancellationToken cancellationToken = default) =>
+        ConnectLiveAsync("AudioLabDuplexSession", start, cancellationToken);
+
+    public IAsyncEnumerable<AudioEngineInstallUpdate> StreamConditionedInstallAsync(string providerId, string modelId, string conditioning, CancellationToken cancellationToken = default) =>
+        StreamInstallCoreAsync("AudioLabInstallEngine", new JObject { ["provider_id"] = providerId, ["model_id"] = modelId, ["conditioning"] = conditioning }, cancellationToken);
+
+    private Task<AudioLiveConnection> ConnectLiveAsync(string route, JObject start, CancellationToken cancellationToken)
+    {
+        if (_options is null || _sessionManager is null)
+        {
+            throw new InvalidOperationException("Live audio requires a client with session and connection options.");
+        }
+        return AudioLiveConnection.ConnectAsync(route, start, _sessionKey, _sessionManager, _options, cancellationToken);
     }
 }
