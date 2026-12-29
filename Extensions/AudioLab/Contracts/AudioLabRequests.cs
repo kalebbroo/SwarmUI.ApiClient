@@ -143,7 +143,7 @@ public sealed class DuplexRecordingRequest
     public double? TopP { get; set; }
 
     [JsonProperty("repetition_penalty", NullValueHandling = NullValueHandling.Ignore)]
-    public double? RepetitionPenalty { get; set; }
+    public bool? RepetitionPenalty { get; set; }
 
     [JsonProperty("eop_bias", NullValueHandling = NullValueHandling.Ignore)]
     public double? EopBias { get; set; }
