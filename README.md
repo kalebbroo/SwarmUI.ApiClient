@@ -99,7 +99,7 @@ PromptRewriteResponse rewrite = await client.Extensions.LLMAssistant.RewriteProm
     Width = 1024,
     Height = 768
 });
-if (rewrite.Success && !string.IsNullOrWhiteSpace(rewrite.Text))
+if ((rewrite.Success || rewrite.FellBack) && !string.IsNullOrWhiteSpace(rewrite.Text))
 {
     if (rewrite.FellBack)
         Console.WriteLine("Using the original wording in the target model's format.");
@@ -238,9 +238,9 @@ builder.Services.AddSwarmClient(options =>
 // YourService.cs
 public class ImageService(ISwarmClient swarm)
 {
-    public async Task GenerateAsync()
+    public IAsyncEnumerable<GenerationUpdate> GenerateAsync(GenerationRequest request, CancellationToken ct)
     {
-        // Use swarm...
+        return swarm.Generation.StreamGenerationAsync(request, ct);
     }
 }
 ```
