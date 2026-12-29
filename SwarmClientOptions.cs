@@ -21,6 +21,9 @@ public class SwarmClientOptions
     /// <remarks>Example: "http://localhost:7801". This should NOT include the /API/ path - that will be appended automatically. A trailing slash is tolerated and normalized away.</remarks>
     public string BaseUrl { get; set; } = "http://localhost:7801";
 
+    /// <summary>Allow Login and Logout on a dedicated standalone client. Login cookies are shared by the entire HTTP handler, so this disables ForSession.</summary>
+    public bool EnableInteractiveLogin { get; set; }
+
     /// <summary>Optional authorization value for authenticated requests. Interpreted per <see cref="AuthMode"/>: a header value, or a swarm_token cookie value.</summary>
     /// <remarks>Set to null or empty string if no authentication is required.</remarks>
     public string? Authorization { get; set; }

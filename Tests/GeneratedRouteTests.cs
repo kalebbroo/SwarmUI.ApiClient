@@ -51,19 +51,32 @@ public class GeneratedRouteTests
         await server.StartAsync(budget.Token);
         await using SwarmClient client = new(new SwarmClientOptions { BaseUrl = server.Urls.Single() });
         ISwarmClient scoped = client.ForSession("fixture");
+        await using SwarmClient interactive = new(new SwarmClientOptions { BaseUrl = server.Urls.Single(), EnableInteractiveLogin = true });
+        Assert.Throws<InvalidOperationException>(() => interactive.ForSession("another"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => scoped.Server.LoginAsync("fixture", "fixture"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.Server.LogoutAsync());
         string[] rows = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "routes.tsv"));
         int count = 0;
         foreach (string row in rows.Where(line => line.Length > 0 && !line.StartsWith('#')))
         {
             string[] fields = row.Split('\t');
             string route = fields[1];
-            PropertyInfo group = typeof(ISwarmExtensions).GetProperty(fields[0])!;
-            object endpoint = group.GetValue(scoped.Extensions)!;
-            Assert.Contains(route, ((ISwarmExtensionEndpoint)endpoint).Extension.Endpoints);
+            bool core = fields[0] == "Server";
+            PropertyInfo group = (core ? typeof(ISwarmClient) : typeof(ISwarmExtensions)).GetProperty(fields[0])!;
+            ISwarmClient target = route is "Login" or "Logout" ? interactive : scoped;
+            object endpoint = group.GetValue(core ? target : target.Extensions)!;
+            if (!core)
+            {
+                Assert.Contains(route, ((ISwarmExtensionEndpoint)endpoint).Extension.Endpoints);
+            }
             MethodInfo method = group.PropertyType.GetMethod(fields[2] + "Async")!;
             ParameterInfo[] parameters = method.GetParameters();
             object[] arguments = parameters.Select(param => Example(param.ParameterType, budget.Token)).ToArray();
-            JObject expected = new() { ["session_id"] = "local" };
+            JObject expected = new();
+            if (route is not ("Login" or "RegisterBasic" or "RegisterOAuth"))
+            {
+                expected["session_id"] = "local";
+            }
             for (int i = 0; i < parameters.Length - 1; i++)
             {
                 if (arguments[i] is JObject raw)

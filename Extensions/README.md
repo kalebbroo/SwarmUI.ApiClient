@@ -19,7 +19,7 @@ visible in the folder tree, the namespace, and the call site.
 | ThreeD | `ThreeD/` | `client.Extensions.ThreeD` | https://github.com/HartsyAI/SwarmUI-ThreeD |
 | Cloud backends | `CloudBackends/` | `client.Extensions.CloudBackends` | https://github.com/HartsyAI/SwarmUI-CloudBackends |
 | Model browser | `ModelBrowser/` | `client.Extensions.ModelBrowser` | https://github.com/HartsyAI/SwarmUI-ModelBrowser |
-| Workspaces | `Workspaces/` | `client.Extensions.Workspaces` | https://github.com/HartsyAI/Workspaces |
+| Workspaces | `Workspaces/` | `client.Extensions.Workspaces` | https://github.com/HartsyAI/SwarmUI-Workspaces |
 
 The exact endpoint names each extension adds are listed in its `ExtensionInfo`, and are reported at
 runtime through `client.Extensions.All`.

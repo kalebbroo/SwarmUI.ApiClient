@@ -19,11 +19,14 @@ namespace SwarmUI.ApiClient.Http;
 public class SwarmHttpClient : ISwarmHttpClient
 {
     /// <summary>Payload keys whose values are masked or summarized before debug logging.</summary>
+    private static readonly HashSet<string> SessionlessRoutes = new(StringComparer.OrdinalIgnoreCase) { "GetNewSession", "Login", "RegisterBasic", "RegisterOAuth" };
+    private static readonly HashSet<string> SensitiveRoutes = new(StringComparer.OrdinalIgnoreCase) { "Login", "RegisterBasic", "RegisterOAuth", "ChangePassword", "CreateAuthToken", "ListMyAuthTokens", "RevokeMyAuthToken" };
     private static readonly HashSet<string> SecretKeys = new(StringComparer.OrdinalIgnoreCase) { "password", "new_password", "key", "authorization", "webhooksecret", "webhook_secret" };
 
     /// <summary>Payload keys that carry large base64 blobs; replaced with a byte-count marker in debug logs.</summary>
     private static readonly HashSet<string> BulkKeys = new(StringComparer.OrdinalIgnoreCase) { "image", "initimage", "preview", "maskimage", "audio" };
 
+    private readonly bool _interactiveLogin;
     private readonly Func<HttpClient> _httpClientProvider;
     private readonly ISessionManager _sessionManager;
     private readonly ResiliencePipeline _pipeline;
@@ -39,6 +42,7 @@ public class SwarmHttpClient : ISwarmHttpClient
         _httpClientProvider = httpClientProvider ?? throw new ArgumentNullException(nameof(httpClientProvider));
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         ArgumentNullException.ThrowIfNull(options);
+        _interactiveLogin = options.EnableInteractiveLogin;
         _pipeline = SwarmResiliencePipelines.BuildHttpPipeline(options);
         _logger = logger ?? NullLogger<SwarmHttpClient>.Instance;
     }
@@ -57,6 +61,21 @@ public class SwarmHttpClient : ISwarmHttpClient
             JObject jObject => jObject,
             _ => JObject.FromObject(payload)
         };
+        if (endpoint.Equals("Login", StringComparison.OrdinalIgnoreCase) || endpoint.Equals("Logout", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_interactiveLogin || sessionKey != SwarmSessionKeys.Default)
+            {
+                throw new InvalidOperationException("Login and Logout require a dedicated client with EnableInteractiveLogin enabled.");
+            }
+            try
+            {
+                return await ExecuteAttemptAsync<TResponse>(endpoint, basePayload, sessionKey, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _sessionManager.InvalidateSession(sessionKey, null);
+            }
+        }
         return await _pipeline.ExecuteAsync(
             async (state, ct) => await state.self.ExecuteAttemptAsync<TResponse>(state.endpoint, state.basePayload, state.sessionKey, ct).ConfigureAwait(false),
             (self: this, endpoint, basePayload, sessionKey),
@@ -67,7 +86,7 @@ public class SwarmHttpClient : ISwarmHttpClient
     private async Task<TResponse> ExecuteAttemptAsync<TResponse>(string endpoint, JObject basePayload, string sessionKey, CancellationToken cancellationToken) where TResponse : class
     {
         JObject payloadJson = (JObject)basePayload.DeepClone();
-        bool needsSession = !string.Equals(endpoint, "GetNewSession", StringComparison.OrdinalIgnoreCase);
+        bool needsSession = !SessionlessRoutes.Contains(endpoint);
         string? sessionId = null;
         if (needsSession)
         {
@@ -75,7 +94,7 @@ public class SwarmHttpClient : ISwarmHttpClient
             payloadJson["session_id"] = sessionId;
         }
         string payloadString = payloadJson.ToString(Formatting.None);
-        if (_logger.IsEnabled(LogLevel.Debug))
+        if (_logger.IsEnabled(LogLevel.Debug) && !SensitiveRoutes.Contains(endpoint))
         {
             _logger.LogDebug("POST /API/{Endpoint}: {Payload}", endpoint, RedactForLog(payloadJson));
         }
@@ -101,7 +120,7 @@ public class SwarmHttpClient : ISwarmHttpClient
             }
             throw new SwarmException($"Failed to parse response from {endpoint}. Response may be in unexpected format.", ex);
         }
-        if (_logger.IsEnabled(LogLevel.Debug))
+        if (_logger.IsEnabled(LogLevel.Debug) && !SensitiveRoutes.Contains(endpoint))
         {
             _logger.LogDebug("Response ({StatusCode}) from {Endpoint}: {Response}", (int)response.StatusCode, endpoint, responseJson is null ? Snippet(responseText) : RedactForLog(responseJson));
         }

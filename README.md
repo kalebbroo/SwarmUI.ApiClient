@@ -6,6 +6,15 @@
 
 SwarmUI.ApiClient is a strongly-typed C# wrapper around the SwarmUI API, providing first-class support for text-to-image generation, model management, presets, user data, backends, and admin operations. The core implementation is in place and covered by unit tests; the API surface may still evolve before a 1.0.0 stable release.
 
+Additional stock and bundled routes are available through `client.Server`. Scalar arguments follow the server
+signature. Dynamic bodies and results use JObject. The route inventory and regeneration instructions are in
+[the extension guide](Extensions/README.md#updating-generated-routes).
+
+Use configured Swarm tokens for application authentication. Interactive Login and Logout require a dedicated
+standalone client with EnableInteractiveLogin enabled. Its cookie applies to the whole HTTP client. Use one
+client per account, complete login before issuing requests and dispose it after logout. Do not share it across
+users. ForSession, factory-managed HTTP handlers and configured Swarm cookies are incompatible with this mode.
+
 ## Project Structure
 
 Stock SwarmUI and SwarmUI *extensions* are deliberately kept in separate trees. Anything under

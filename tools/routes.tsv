@@ -205,3 +205,61 @@ Workspaces	WorkspacesRename	Rename	HTTP	string id, int revision, string name
 Workspaces	WorkspacesResolve	Resolve	HTTP	string id, bool draft = false, JObject raw = null
 Workspaces	WorkspacesStar	Star	HTTP	string id, int revision, bool starred
 Workspaces	WorkspacesUpdate	Update	HTTP	JObject raw
+# SwarmUI c49c84d6233639c10c217671307819b5a620a925
+Server	AddImageToHistory	AddImageToHistory	HTTP	string image, JObject rawInput
+Server	AdminInterruptUser	AdminInterruptUser	HTTP	string name
+Server	AdminSetUserOAuthEmail	AdminSetUserOAuthEmail	HTTP	string name, string email
+Server	AdminTakeControl	AdminTakeControl	HTTP	-
+Server	ChangePassword	ChangePassword	HTTP	string oldPassword, string newPassword
+Server	ComfyDeleteWorkflow	ComfyDeleteWorkflow	HTTP	string name
+Server	ComfyEnsureRefreshable	ComfyEnsureRefreshable	HTTP	-
+Server	ComfyGetGeneratedWorkflow	ComfyGetGeneratedWorkflow	HTTP	JObject rawInput
+Server	ComfyGetNodeTypesForBackend	ComfyGetNodeTypesForBackend	HTTP	int backend
+Server	ComfyInstallFeatures	ComfyInstallFeatures	HTTP	string features
+Server	ComfyListTorchInstalls	ComfyListTorchInstalls	HTTP	-
+Server	ComfyListWorkflows	ComfyListWorkflows	HTTP	-
+Server	ComfyReadWorkflow	ComfyReadWorkflow	HTTP	string name
+Server	ComfySaveWorkflow	ComfySaveWorkflow	HTTP	string name, string workflow, string prompt, string custom_params, string param_values, string image, string description = "", bool enable_in_simple = false, string replace = null
+Server	ComfyUpdateTorch	ComfyUpdateTorch	HTTP	int backendId
+Server	CountTokens	CountTokens	HTTP	string text, bool skipPromptSyntax = false, string tokenset = "clip", bool weighting = true
+Server	CreateAuthToken	CreateAuthToken	HTTP	string reason
+Server	DeleteBackend	DeleteBackend	HTTP	int backend_id
+Server	DeleteImage	DeleteImage	HTTP	string path
+Server	DoLoraExtractionWS	DoLoraExtractionWS	WS	string baseModel, string otherModel, int rank, string outName
+Server	DoTensorRTCreateWS	DoTensorRTCreateWS	WS	string model, string aspect, string aspectRange, int optBatch, int maxBatch, int contextLen = 75
+Server	EditBackend	EditBackend	HTTP	int backend_id, string title, JObject raw_inp, int new_id = -1
+Server	EditMedia	EditMedia	HTTP	string media, JObject raw, string filename = null, int startMilliseconds = 0, int endMilliseconds = -1, int cropX = 0, int cropY = 0, int cropWidth = 0, int cropHeight = 0, double scale = 1, bool audioOnly = false
+Server	ExportUserPresets	ExportUserPresets	HTTP	JObject raw
+Server	ForwardImageRequest	ForwardImageRequest	HTTP	string url
+Server	FreeBackendMemory	FreeBackendMemory	HTTP	bool system_ram = false, string backend = "all"
+Server	GenerateLLMText	GenerateLLMText	HTTP	JObject rawInput
+Server	GenerateLLMTextWS	GenerateLLMTextWS	WS	JObject rawInput
+Server	GenerateText2Image	GenerateText2Image	HTTP	int images, JObject rawInput
+Server	GetLanguage	GetLanguage	HTTP	string language
+Server	GetModelHeaders	GetModelHeaders	HTTP	string model, string subtype = "Stable-Diffusion"
+Server	GridGenDeleteData	GridGenDeleteData	HTTP	string gridName
+Server	GridGenDoesExist	GridGenDoesExist	HTTP	string folderName
+Server	GridGenGetData	GridGenGetData	HTTP	string gridName
+Server	GridGenListData	GridGenListData	HTTP	-
+Server	GridGenRun	GridGenRun	WS	JObject raw, string outputFolderName, bool doOverwrite, bool fastSkip, bool generatePage, bool publishGenMetadata, bool dryRun, bool weightOrder, string outputType, bool continueOnError, bool showOutputs
+Server	GridGenSaveData	GridGenSaveData	HTTP	string gridName, bool isPublic, JObject rawData
+Server	ImageBatchRun	ImageBatchRun	WS	JObject rawInput, string input_folder, string output_folder, bool init_image, bool revision, bool controlnet, string resMode, bool append_filename_to_prompt
+Server	InstallConfirmWS	InstallConfirmWS	WS	string theme, string installed_for, string backend, string models, bool install_amd, string language, bool make_shortcut = false
+Server	InstallDotnetUpdate	InstallDotnetUpdate	HTTP	-
+Server	ListBackendTypes	ListBackendTypes	HTTP	-
+Server	ListImages	ListImages	HTTP	string path, int depth, string sortBy = "Name", bool sortReverse = false, string filter = null
+Server	ListMyAuthTokens	ListMyAuthTokens	HTTP	-
+Server	Login	Login	HTTP	string username, string password
+Server	Logout	Logout	HTTP	-
+Server	OpenImageFolder	OpenImageFolder	HTTP	string path
+Server	Pickle2SafeTensor	Pickle2SafeTensor	HTTP	string type, bool fp16
+Server	RegisterBasic	RegisterBasic	HTTP	string username, string password
+Server	RegisterOAuth	RegisterOAuth	HTTP	string username, string oauth_tracker_key, string oauth_type
+Server	RevokeMyAuthToken	RevokeMyAuthToken	HTTP	string tokenId
+Server	SetExtensionEnabled	SetExtensionEnabled	HTTP	string extensionName, bool enabled
+Server	SetParamEdits	SetParamEdits	HTTP	JObject rawData
+Server	SetPresetLinks	SetPresetLinks	HTTP	JObject raw
+Server	SetStarredModels	SetStarredModels	HTTP	JObject raw
+Server	ToggleImageStarred	ToggleImageStarred	HTTP	string path
+Server	TokenizeInDetail	TokenizeInDetail	HTTP	string text, bool skipPromptSyntax = false, string tokenset = "clip", bool weighting = true
+Server	WipeMetadata	WipeMetadata	HTTP	string type = "all"
