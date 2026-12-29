@@ -35,6 +35,24 @@ public class ModelSpecProjectionTests
     }
 
     [Fact]
+    public void ExplicitClearsOverrideExtensionsWhileOmittedTransportDefaultsDoNot()
+    {
+        ModelInfo model = JsonConvert.DeserializeObject<ModelInfo>("""
+            {"tags":[],"modelspec.tags":"old","trigger_phrase":"","modelspec.trigger_phrase":"old cue",
+             "modelspec.lora_default_weight":"0.8","modelspec.special_format":"format"}
+            """)!;
+        ModelSpecDocument spec = model.ToModelSpec();
+        Assert.Equal("", spec.GetString(MetadataKeys.Tags));
+        Assert.Equal("", spec.TriggerPhrase);
+        Assert.Equal(0.8, spec.LoraWeight);
+        Assert.Equal("format", spec.GetString(MetadataKeys.SpecialFormat));
+        model.LoraDefaultWeight = "";
+        model.SpecialFormat = "";
+        Assert.Null(model.ToModelSpec().LoraWeight);
+        Assert.Equal("", model.ToModelSpec().GetString(MetadataKeys.SpecialFormat));
+    }
+
+    [Fact]
     public void EditPreservesWireNamesAndDoesNotExposePreviews()
     {
         EditModelMetadataRequest edit = new() { TriggerPhrase = "cue", LoraDefaultWeight = "Infinity", StandardWidth = 512, StandardHeight = 768, PreviewImage = "secret-preview" };

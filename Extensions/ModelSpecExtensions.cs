@@ -24,7 +24,7 @@ public static class ModelSpecExtensions
         }
         void Set(string key, string? value)
         {
-            if (!string.IsNullOrEmpty(value))
+            if (value != null)
             {
                 fields[key] = value;
             }
@@ -40,10 +40,10 @@ public static class ModelSpecExtensions
         Set(MetadataKeys.PredictionType, model.PredictionType);
         Set(MetadataKeys.Resolution, model.Resolution);
         Set(MetadataKeys.MergedFrom, model.MergedFrom);
-        Set(MetadataKeys.LoraDefaultWeight, model.LoraDefaultWeight);
-        Set(MetadataKeys.LoraDefaultConfinement, model.LoraDefaultConfinement);
-        Set(MetadataKeys.SpecialFormat, model.SpecialFormat);
-        Set(MetadataKeys.Sha256, model.HashSha256);
+        Set(MetadataKeys.LoraDefaultWeight, model.DeclaredLoraDefaultWeight);
+        Set(MetadataKeys.LoraDefaultConfinement, model.DeclaredLoraDefaultConfinement);
+        Set(MetadataKeys.SpecialFormat, model.DeclaredSpecialFormat);
+        Set(MetadataKeys.Sha256, model.DeclaredHashSha256);
         Set(MetadataKeys.Tags, model.Tags == null ? null : string.Join(",", model.Tags));
         if (model.DeclaredNegativeEmbedding is bool negative)
         {

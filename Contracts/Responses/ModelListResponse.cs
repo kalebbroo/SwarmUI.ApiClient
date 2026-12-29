@@ -125,11 +125,25 @@ public class ModelInfo
 
     /// <summary>Preferred LoRA weight as a string, empty when the model does not specify one.</summary>
     [JsonProperty("lora_default_weight")]
-    public string LoraDefaultWeight { get; set; } = string.Empty;
+    public string LoraDefaultWeight
+    {
+        get => DeclaredLoraDefaultWeight ?? string.Empty;
+        set => DeclaredLoraDefaultWeight = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredLoraDefaultWeight { get; private set; }
 
     /// <summary>Preferred LoRA section confinement as a string, empty when the model does not specify one.</summary>
     [JsonProperty("lora_default_confinement")]
-    public string LoraDefaultConfinement { get; set; } = string.Empty;
+    public string LoraDefaultConfinement
+    {
+        get => DeclaredLoraDefaultConfinement ?? string.Empty;
+        set => DeclaredLoraDefaultConfinement = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredLoraDefaultConfinement { get; private set; }
 
     /// <summary>True when the model file is present on the server rather than remote-only.</summary>
     [JsonProperty("local")]
@@ -149,11 +163,25 @@ public class ModelInfo
 
     /// <summary>Same value as <see cref="Hash"/>; the server sends both names.</summary>
     [JsonProperty("hash_sha256")]
-    public string HashSha256 { get; set; } = string.Empty;
+    public string HashSha256
+    {
+        get => DeclaredHashSha256 ?? string.Empty;
+        set => DeclaredHashSha256 = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredHashSha256 { get; private set; }
 
     /// <summary>Special storage format such as a quantization marker, empty for ordinary files.</summary>
     [JsonProperty("special_format")]
-    public string SpecialFormat { get; set; } = string.Empty;
+    public string SpecialFormat
+    {
+        get => DeclaredSpecialFormat ?? string.Empty;
+        set => DeclaredSpecialFormat = value;
+    }
+
+    [JsonIgnore]
+    internal string? DeclaredSpecialFormat { get; private set; }
 
     /// <summary>Any field the server sends that this type does not map, so a newer server loses nothing.</summary>
     [JsonExtensionData]
